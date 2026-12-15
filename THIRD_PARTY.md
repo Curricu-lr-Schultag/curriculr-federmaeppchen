@@ -4,6 +4,7 @@
 |---|---|---|---|
 | Inter (Rasmus Andersson) | `site/fonts/` (Lizenztext: `site/fonts/OFL.txt`) | SIL Open Font License 1.1 | https://rsms.me/inter/ |
 | Lucide Icons | `site/index.html` | ISC, Teile aus Feather unter MIT | https://lucide.dev |
+| Kachelbilder | `site/img/` | eigene Werke, mit KI (Google Nano Banana) erzeugt und zugeschnitten; CC BY 4.0 | – |
 
 ## Lucide (ISC)
 Copyright (c) Lucide Icons and Contributors
