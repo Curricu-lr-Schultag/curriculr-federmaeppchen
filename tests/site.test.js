@@ -6,7 +6,7 @@ const { join } = require('node:path');
 
 const site = join(__dirname, '..', 'site');
 const { version } = require('../package.json');
-const TOOLS = ['../curriculr-rubriken/', '../curriculr-promptgenerator/'];
+const TOOLS = ['../curriculr-rubriken/', '../curriculr-promptgenerator/', '../curriculr-notenschluessel/'];
 
 for (const name of readdirSync(site).filter((f) => f.endsWith('.html'))) {
   const html = readFileSync(join(site, name), 'utf8');

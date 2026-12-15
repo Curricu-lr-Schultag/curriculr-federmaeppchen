@@ -17,7 +17,7 @@ Kollegien, die die Werkzeuge über IServ oder die Schulhomepage erreichen möcht
 
 ## Installation
 Die Seite wird über GitHub Pages ausgeliefert. Anschließend verlinkt die Schule die Adresse in IServ.
-Die Kacheln erwarten die Werkzeuge als Nachbarn derselben Adresse (`../curriculr-rubriken/`, `../curriculr-promptgenerator/`).
+Die Kacheln erwarten die Werkzeuge als Nachbarn derselben Adresse (`../curriculr-rubriken/`, `../curriculr-promptgenerator/`, `../curriculr-notenschluessel/`).
 
 ## Datenschutz
 **Datenklasse 0:** keine personenbezogenen Daten. Einzelheiten stehen in [DATENSCHUTZ.md](DATENSCHUTZ.md).
@@ -31,7 +31,7 @@ Keine Zusatzprogramme nötig. `npm test` prüft Verweise und Version. Alles Ver�
 Ein neues Werkzeug: in `site/index.html` eine Kachel kopieren, Vorschaubild in `site/img/` ablegen, Adresse in `tests/site.test.js` ergänzen.
 
 ## Lizenz
-Quellcode: [Mozilla Public License 2.0](LICENSE). Anleitungen und Bilder: CC BY 4.0.
+Quellcode: [Mozilla Public License 2.0](LICENSE). Anleitungen und Bilder: CC BY 4.0, soweit in der Übersicht der Fremdbestandteile nichts anderes angegeben ist.
 Die Wortmarke Curricu:lr und das Logo sind von der Lizenz ausgenommen.
 Fremde Bestandteile stehen in [THIRD_PARTY.md](THIRD_PARTY.md).
 
