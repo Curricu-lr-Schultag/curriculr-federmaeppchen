@@ -1,0 +1,21 @@
+#!/usr/bin/env node
+// Sets the version everywhere. Usage: node scripts/bump-version.mjs 1.0.0
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+
+const version = process.argv[2];
+if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version ?? '')) {
+  console.error('Bitte gültige Version angeben, z. B. 1.0.0');
+  process.exit(2);
+}
+
+const replace = (file, pattern) => {
+  const text = readFileSync(file, 'utf8');
+  if (!pattern.test(text)) throw new Error(`${file}: Version nicht gefunden`);
+  writeFileSync(file, text.replace(pattern, `$1${version}`));
+  console.log(`${file} → ${version}`);
+};
+
+replace('package.json', /("version":\s*")[^"]+/);
+for (const name of readdirSync('site').filter((f) => f.endsWith('.html'))) {
+  replace(`site/${name}`, /(Version )\d+\.\d+\.\d+(?:-[\w.]+)?/);
+}

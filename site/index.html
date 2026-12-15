@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Die Werkzeuge der Curricu:lr-Familie an einem Ort.">
+  <title>Curricu:lr Federmäppchen</title>
+  <link rel="icon" type="image/svg+xml" href="logo/curriculr-icon.svg">
+  <link rel="stylesheet" href="design/curriculr-tokens.css">
+  <link rel="stylesheet" href="design/curriculr-ui.css">
+  <link rel="stylesheet" href="portal.css">
+  <link rel="stylesheet" href="design/curriculr-print.css" media="print">
+</head>
+<body class="cl-root">
+  <a class="skip-link cl-no-print" href="#inhalt">Zum Inhalt springen</a>
+
+  <header class="cl-header">
+    <picture class="brand">
+      <source srcset="logo/curriculr-logo-auf-dunkel.svg" media="(prefers-color-scheme: dark)">
+      <img src="logo/curriculr-logo-auf-hell.svg" alt="Curricu:lr" width="176" height="32">
+    </picture>
+    <span class="cl-header__product">Federmäppchen</span>
+    <div class="cl-header__actions cl-no-print">
+      <a class="cl-button cl-button--quiet" href="hilfe.html">Hilfe</a>
+    </div>
+  </header>
+
+  <main id="inhalt" class="page">
+    <h1>Ihre Werkzeuge für den Schulalltag</h1>
+    <p class="lead">Eine Kachel wählen, um das Werkzeug zu öffnen. Es ist keine Anmeldung nötig.</p>
+
+    <!-- Neues Werkzeug: einen <li>-Block kopieren und anpassen. -->
+    <ul class="tiles">
+      <li class="tile cl-keep">
+        <a href="../curriculr-rubriken/">
+          <img class="tile__preview" src="img/rubriken.png" alt="" width="1200" height="750">
+          <span class="tile__body">
+            <svg class="tile__icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>
+              <span class="tile__title">Rubriken</span>
+              <span class="tile__text">Referate und Vorträge live bewerten und eine Rückmeldung drucken oder kopieren.</span>
+            </span>
+          </span>
+        </a>
+      </li>
+      <li class="tile cl-keep">
+        <a href="../curriculr-promptgenerator/">
+          <img class="tile__preview" src="img/promptgenerator.png" alt="" width="1200" height="750">
+          <span class="tile__body">
+            <svg class="tile__icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+            <span>
+              <span class="tile__title">Promptgenerator</span>
+              <span class="tile__text">Gut strukturierte Aufträge an KI-Dienste für die Schulentwicklung zusammenstellen.</span>
+            </span>
+          </span>
+        </a>
+      </li>
+    </ul>
+  </main>
+
+  <footer class="cl-footer">
+    Teil der Curricu:lr-Familie · Version 0.1.0 ·
+    <a href="datenschutz.html">Datenschutz</a> ·
+    <a href="hilfe.html">Hilfe</a>
+  </footer>
+</body>
+</html>

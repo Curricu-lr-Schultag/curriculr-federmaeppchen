@@ -1,0 +1,29 @@
+# Creates a GitHub release when a tag vX.Y.Z is pushed.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Paket und Release erstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          node scripts/changelog-section.mjs "$version" > release-notes.md
+          (cd site && zip -qr "../${{ github.event.repository.name }}-$version.zip" .)
+          flags=""
+          case "$version" in *-*) flags="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" ./*.zip LICENSE THIRD_PARTY.md --title "$GITHUB_REF_NAME" --notes-file release-notes.md $flags

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.zip
+.env
+CLAUDE.local.md
+.claude/settings.local.json
+.playwright-mcp/
+.DS_Store
