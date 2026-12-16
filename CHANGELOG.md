@@ -4,6 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) · [Semantic Ve
 
 ## [Unreleased]
 
+## [0.2.0] – 2026-12-16
+
+### Aktualisiert
+- Neue Klausuruhr mit eigener Kachel und lokal enthaltener Offline-Datei.
+- Umschaltbares Farbschema und aktualisierte Hinweise zur lokalen Speicherung.
+
 ### Geändert
 - Die Kachel des Promptgenerators nennt jetzt Unterricht, Klassenarbeiten und Klausuren zuerst.
 

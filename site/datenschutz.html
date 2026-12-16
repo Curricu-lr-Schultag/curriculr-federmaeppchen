@@ -13,13 +13,19 @@
 </head>
 <body class="cl-root">
   <header class="cl-header">
-    <picture class="brand">
-      <source srcset="logo/curriculr-logo-auf-dunkel.svg" media="(prefers-color-scheme: dark)">
-      <img src="logo/curriculr-logo-auf-hell.svg" alt="Curricu:lr" width="176" height="32">
-    </picture>
+    <span class="brand">
+      <img class="light-logo" src="logo/curriculr-logo-auf-hell.svg" alt="Curricu:lr" width="176" height="32">
+      <img class="dark-logo" src="logo/curriculr-logo-auf-dunkel.svg" alt="Curricu:lr" width="176" height="32">
+    </span>
     <span class="cl-header__product">Federmäppchen</span>
     <div class="cl-header__actions cl-no-print">
-      <a class="cl-button cl-button--quiet" href="./">Zur Übersicht</a>
+      <a class="cl-button cl-button--quiet" href="./"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Übersicht</a>
+      <label class="cl-button cl-button--quiet theme-toggle">
+        <input type="checkbox" id="theme" aria-label="Farbschema umschalten">
+        <span class="light-logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>Dunkel</span>
+        <span class="dark-logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>Hell</span>
+      </label>
+      <a class="cl-button cl-button--quiet" href="hilfe.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2l-2 2v1m0 2v2"/></svg>Hilfe</a>
     </div>
   </header>
 
@@ -34,6 +40,8 @@
     <h2>Notenschlüssel</h2>
     <p>Der <a href="../curriculr-notenschluessel/">Notenschlüssel</a> ist ein separates Werkzeug. Punkte und Noten bleiben bei der Nutzung im Arbeitsspeicher. Eine Datei mit dem Notenspiegel entsteht erst, wenn Sie sie speichern.</p>
 
+    <h2>Klausuruhr</h2>
+    <p>Die <a href="klausuruhr.html">Klausuruhr</a> speichert Sitzung, Protokoll und Vorlagen im lokalen Browserspeicher. Keine personenbezogenen Angaben eintragen. Platznummern können über einen Sitzplan zuordenbar sein. Nach der Prüfung die Sitzung zurücksetzen und nicht mehr benötigte Vorlagen löschen.</p>
     <h2>Entwicklung mit KI</h2>
     <p>Die Seiten wurden mit KI-Unterstützung (Claude Code) entwickelt. Beim Benutzen werden keine Daten an KI-Dienste übertragen.</p>
 
@@ -42,7 +50,7 @@
   </main>
 
   <footer class="cl-footer">
-    Teil der Curricu:lr-Familie · Version 0.1.0 ·
+    Teil der Curricu:lr-Familie · Version 0.2.0 ·
     <a href="datenschutz.html">Datenschutz</a> ·
     <a href="hilfe.html">Hilfe</a>
   </footer>

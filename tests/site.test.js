@@ -6,10 +6,18 @@ const { join } = require('node:path');
 
 const site = join(__dirname, '..', 'site');
 const { version } = require('../package.json');
-const TOOLS = ['../curriculr-rubriken/', '../curriculr-promptgenerator/', '../curriculr-notenschluessel/'];
+const TOOLS = ['../curriculr-rubriken/', '../curriculr-promptgenerator/', '../curriculr-notenschluessel/', 'klausuruhr.html'];
 
 for (const name of readdirSync(site).filter((f) => f.endsWith('.html'))) {
   const html = readFileSync(join(site, name), 'utf8');
+  if (name === 'klausuruhr.html') {
+    test('Klausuruhr ist vollständig und verweist zur Übersicht', () => {
+      assert.match(html, /Curricu:lr Klausuruhr/);
+      assert.match(html, /window.__runSelfTests/);
+      assert.match(html, /\.\.\/curriculr-federmaeppchen\//);
+    });
+    continue;
+  }
 
   test(`${name}: Grundgerüst`, () => {
     assert.match(html, /<html lang="de">/);

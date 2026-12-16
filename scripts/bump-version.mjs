@@ -16,6 +16,6 @@ const replace = (file, pattern) => {
 };
 
 replace('package.json', /("version":\s*")[^"]+/);
-for (const name of readdirSync('site').filter((f) => f.endsWith('.html'))) {
+for (const name of readdirSync('site').filter((f) => f.endsWith('.html') && f !== 'klausuruhr.html')) {
   replace(`site/${name}`, /(Version )\d+\.\d+\.\d+(?:-[\w.]+)?/);
 }
