@@ -34,3 +34,19 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v5
+      - name: Übersicht und Klausuruhr nach Veröffentlichung prüfen
+        env:
+          URL: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          for i in {1..12}; do
+            if curl -fsSL --max-time 15 "${URL%/}/?build=$GITHUB_SHA" -o /tmp/hub.html &&
+               grep -q 'logo/federmaeppchen-hell.png' /tmp/hub.html &&
+               grep -q 'href="klausuruhr.html"' /tmp/hub.html &&
+               curl -fsSL --max-time 15 "${URL%/}/klausuruhr.html?build=$GITHUB_SHA" -o /tmp/uhr.html &&
+               cmp site/klausuruhr.html /tmp/uhr.html; then
+              echo "Übersicht und Klausuruhr erfolgreich abgerufen."
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1

@@ -4,6 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) · [Semantic Ve
 
 ## [Unreleased]
 
+## [0.2.1] – 2026-12-16
+
+### Geändert
+- Eigenes Federmäppchen-Logo für helle und dunkle Ansichten und passendes Symbol im Browser-Tab.
+- Die vierte Kachel öffnet die enthaltene Klausuruhr direkt.
+
 ## [0.2.0] – 2026-12-16
 
 ### Aktualisiert
