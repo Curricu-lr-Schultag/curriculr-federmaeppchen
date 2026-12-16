@@ -2,7 +2,7 @@
 <html lang="de" data-theme="light">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-version" content="0.1.0">
+    <meta name="application-version" content="0.2.0" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
@@ -1017,6 +1017,212 @@
       .dense .phase svg {
         display: none;
       }
+      @media screen {
+        body {
+          min-height: 100vh;
+          min-height: 100dvh;
+          display: flex;
+          flex-direction: column;
+        }
+        main {
+          margin: 0 auto;
+          flex: 1;
+        }
+        footer {
+          margin-top: 24px;
+          padding: 12px 3vw;
+          border-top: 1px solid var(--cl-line);
+          justify-content: center;
+          text-align: center;
+          background: var(--cl-surface);
+          gap: 10px 24px;
+        }
+        #display:empty {
+          display: none;
+        }
+      }
+      #setup {
+        width: min(810px, 96vw);
+      }
+      #setup .setting {
+        flex: 1 1 152px;
+        min-width: 0;
+        display: grid;
+        gap: 4px;
+      }
+      #setup .caption {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--muted);
+      }
+      #setup .caption label {
+        flex: initial;
+        display: block;
+      }
+      #setup .info {
+        border: 1px solid var(--muted);
+        font: 600 14px/1 system-ui;
+        min-height: 0;
+        width: 21px;
+        height: 21px;
+        padding: 0;
+        border-radius: 50%;
+        color: var(--cl-marine-800);
+        flex: none;
+      }
+      #setup .info:hover,
+      #setup .info:focus-visible,
+      #setup .info[aria-expanded='true'] {
+        background: var(--cl-marine-800);
+        color: var(--on);
+      }
+      #field-tip {
+        position: fixed;
+        z-index: 10;
+        width: min(310px, 90vw);
+        border-radius: 8px;
+        padding: 12px 14px;
+        background: var(--cl-marine-800);
+        color: var(--on);
+        font-size: 14px;
+        box-shadow: 0 6px 18px #001f3526;
+        pointer-events: none;
+      }
+      #setup .panelTabs {
+        display: flex;
+        gap: 16px;
+        border-bottom: 1px solid var(--cl-line);
+        margin: 14px 0;
+      }
+      #setup .panelTabs button {
+        border: 0;
+        border-bottom: 3px solid transparent;
+        border-radius: 0;
+        padding: 8px 4px;
+      }
+      #setup .panelTabs button[aria-pressed='true'] {
+        border-color: var(--blue);
+        background: transparent;
+      }
+      #setup .setup-tracks {
+        margin: 12px 0 16px;
+      }
+      #setup .setup-tracks button {
+        background: var(--cl-bg);
+      }
+      #setup .setup-tracks .primary {
+        background: var(--wash);
+        color: var(--blue);
+        border: 1px solid var(--blue);
+      }
+      #setup .row {
+        align-items: flex-end;
+      }
+      #setup .topline,
+      #setup .setup-bottom,
+      #setup .setup-review .row {
+        align-items: center;
+      }
+      #setup #previewIcon {
+        width: 42px;
+        height: 42px;
+      }
+      #setup .setup-bottom {
+        z-index: 2;
+        justify-content: space-between;
+      }
+      #setup .setup-bottom small {
+        font-size: 12px;
+      }
+      #setup input:placeholder-shown {
+        background: var(--cl-bg);
+      }
+      #setup input::placeholder {
+        color: var(--muted);
+        opacity: 0.85;
+      }
+      #setup .setup-review ul {
+        padding: 0;
+        list-style: none;
+      }
+      #setup .setup-review h3 {
+        margin: 0 auto 0 0;
+      }
+      #setup .setup-review .row {
+        margin-top: 0;
+      }
+      #setup .privacyNote {
+        font-size: 13px;
+        margin: 6px 0;
+        color: var(--muted);
+      }
+      #setup .sectionTitle {
+        margin: 18px 0 8px;
+        font-size: 17px;
+      }
+      #setup .setting select {
+        max-width: 100%;
+      }
+      #setup .setting {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      #setup details summary {
+        color: var(--cl-marine-800);
+      }
+      #setup .setting :is(input, select),
+      #setup input {
+        scroll-margin-bottom: 88px;
+      }
+      #help .example {
+        padding: 16px;
+        background: var(--wash);
+        border-radius: 8px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        text-align: center;
+      }
+      #help .example strong {
+        display: block;
+        font-size: 22px;
+        color: var(--cl-marine-800);
+      }
+      #help li {
+        margin: 8px 0;
+      }
+      #help h3 {
+        margin-top: 22px;
+      }
+      @media (max-width: 600px) {
+        #setup .panelTabs {
+          gap: 6px;
+          justify-content: space-between;
+        }
+        #setup .panelTabs button {
+          font-size: 13px;
+        }
+        #setup .topline h2 {
+          width: 100%;
+          font-size: 21px;
+        }
+        #setup .setup-bottom small {
+          display: none;
+        }
+        #setup .setup-bottom {
+          justify-content: flex-end;
+        }
+        #setup .setting {
+          flex-basis: 135px;
+        }
+        #setup .info {
+          width: 26px;
+          height: 26px;
+        }
+        #help .example {
+          grid-template-columns: 1fr;
+        }
+      }
     </style></head
   >
   <body>
@@ -1083,11 +1289,39 @@
         <div class="row"
           ><h2 style="margin-right: auto">Klausuruhr · Hilfe</h2><button data-act="close">Schließen</button></div
         >
-        <h3>Eine Arbeit oder mehrere Kurse</h3>
+        <h3>In drei Schritten zur Prüfung</h3>
+        <ol>
+          <li
+            ><b>Kurse einrichten.</b> Wählen Sie eine Dauer oder legen Sie mehrere Kurse an. Wählen Sie für jeden
+            Kurs eine Vorlage oder tragen Sie die Minuten selbst ein.</li
+          >
+          <li
+            ><b>Anzeige prüfen.</b> Unter „Raum &amp; Anzeige“ können Sie den Raum, einen Hinweis und die Warnzeit
+            eintragen. Im Reiter „Vorlagen“ lassen sich ganze Räume speichern.</li
+          >
+          <li
+            ><b>Übernehmen und starten.</b> Prüfen Sie die Endzeiten. „Alle starten“ startet Kurse ohne Uhrzeit
+            sofort und aktiviert die geplanten Termine. Vergangene Uhrzeiten gelten für morgen.</li
+          >
+        </ol>
+        <h3>Beispiel für 90 Minuten</h3>
+        <div class="example"
+          ><div>Start<strong>08:00</strong></div
+          ><div>Teil 1 bis<strong>08:20</strong></div
+          ><div>Ende<strong>09:30</strong></div></div
+        >
         <p
-          >Eine Dauer wählen oder „Einrichten“ öffnen. Vorlagen, Startzeit, Fachsymbol und Zeitzugaben prüfen, dann
-          „Übernehmen“. Erst „Starten“ aktiviert eine geplante Uhrzeit. Eine Uhrzeit in der Vergangenheit gilt für
-          morgen.</p
+          ><b>Gleitendes Abgabefenster.</b> Wer schon um 08:15 abgibt, hat 75 Minuten für Teil 2. Erfassen Sie die
+          Abgabe über die entsprechende Schaltfläche. Das Ende bleibt bei 09:30.</p
+        >
+        <p
+          ><b>Einsammel-Stopp.</b> Bei manueller Freigabe wartet die Uhr ab 08:20. Geben Sie Teil 2 um 08:23 frei,
+          bleiben die vollen 70 Minuten bis 09:33.</p
+        >
+        <h3>Anzeige im Raum</h3>
+        <p
+          >„Projektion“ blendet die meisten Bedienelemente aus. „Sperren“ verhindert auch versehentliches Antippen.
+          „Ruhemodus“ reduziert Farben. Unter „Raum &amp; Anzeige“ können Sie die Sekunden ausblenden.</p
         >
         <h3>Aufsicht</h3>
         <p
@@ -1941,18 +2175,23 @@
           runtime: ExamEngine.init(),
         };
       }
+      function neutralTrack(id) {
+        const t = trackFrom(
+          presets.findIndex((p) => p.group === 'Eigene Vorlage'),
+          id,
+        );
+        t.title = 'Kurs ' + id;
+        t.allowedAids = [];
+        return t;
+      }
       function defaultRoom() {
-        const math = trackFrom(8, 1),
-          language = trackFrom(10, 2);
-        math.title = 'Mathematik · EF';
-        language.title = 'Englisch · Q1';
         return {
-          roomTitle: 'Nachschreibetermin',
+          roomTitle: '',
           globalNotice: '',
           warningThresholdMinutes: 10,
           theme: 'light',
           seconds: 'last5',
-          tracks: [math, language],
+          tracks: [neutralTrack(1), neutralTrack(2)],
         };
       }
       function configOf(room) {
@@ -2418,6 +2657,17 @@
           eq(plan.tracks.length, 8);
           eq(plan.tracks[0].ntaList.length, 5);
         });
+        check('Neue Räume beginnen ohne Raumtitel und Fachvorgaben', () => {
+          const r = defaultRoom();
+          eq(r.roomTitle, '');
+          eq(r.tracks.length, 2);
+          r.tracks.forEach((t, i) => {
+            eq(t.title, 'Kurs ' + (i + 1));
+            eq(t.phase1, null);
+            eq(t.subject, '');
+            eq(t.allowedAids.length, 0);
+          });
+        });
         return passed;
       }
     </script>
@@ -2457,8 +2707,19 @@
       };
       const icon = (name, size = 18) =>
         `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+      const actionHints = {
+        project: 'Blendet die Steuerung für die Projektion ein oder aus.',
+        lock: 'Schützt die laufende Prüfung vor versehentlichen Eingaben.',
+        supervise: 'Abwesenheiten, Störungen und Ausgleichszeiten dokumentieren.',
+        paper: 'Aufsichtsprotokoll prüfen und drucken.',
+        handin: 'Hält die Abgabezeit und die verbleibende Zeit für Teil B anonym fest.',
+        release: 'Beendet das Einsammeln und startet die volle Zeit für Teil 2.',
+        five: 'Verlängert die Bearbeitungszeit dieses Kurses um fünf Minuten.',
+        one: 'Verlängert die Bearbeitungszeit dieses Kurses um eine Minute.',
+        newCourses: 'Öffnet zwei neutrale Kurse. Übernehmen ersetzt die bisherige Planung.',
+      };
       const btn = (action, label, symbol = '', style = '', title = label) =>
-        `<button type="button" class="${style}" data-act="${action}" title="${esc(title)}" aria-label="${esc(title)}">${symbol ? icon(symbol) : ''}${label}</button>`;
+        `<button type="button" class="${style}" data-act="${action}" title="${esc(actionHints[action.split(':')[0]] || title)}" aria-label="${esc(title)}">${symbol ? icon(symbol) : ''}${label}</button>`;
       const sessionKey = 'curriculr.klausuruhr.v1',
         templateKey = sessionKey + '.templates';
       let wakeAttempted = false;
@@ -2564,7 +2825,7 @@
             'intro',
             `<div class="row"><div><h1>Welche Prüfung steht an?</h1><p>Eine Dauer wählen oder mehrere Kurse für denselben Raum einrichten.</p></div><div class="introclock">${time(Date.now()).slice(0, 5)}</div></div>
     <div class="choices">
-      <section><span class="symbol">${icon('clock', 28)}</span><h2>Eine Arbeit</h2><p>Mit einer Dauer beginnen und bei Bedarf Fach, Phasen oder Zeitzugaben anpassen.</p><div class="row">${[45, 60, 90].map((m) => btn('quick' + m, m + ' Min.', '', 'primary')).join('')}</div></section>
+      <section><span class="symbol">${icon('clock', 28)}</span><h2>Eine Arbeit</h2><p>Mit einer Dauer beginnen und bei Bedarf Fach, Phasen oder Zeitzugaben anpassen.</p><div class="row">${[45, 60, 90].map((m) => btn('quick' + m, m + ' Min.', '', 'primary')).join('')}${btn('quick0', 'Andere Dauer')}</div></section>
       <section><span class="symbol">${icon('grid', 28)}</span><h2>Mehrere Kurse</h2><p>Bis zu acht Prüfungen mit eigenen Startzeiten und Abgabefristen organisieren.</p>${btn('setup', 'Kurse einrichten', 'setup')}</section>
       <section><span class="symbol">${icon('book', 28)}</span><h2>Vorlage laden</h2><p>Einen gespeicherten Raum auswählen oder eine JSON-Datei vom Gerät laden.</p>${btn('templates', 'Vorlagen öffnen', 'paper')}</section>
     </div>`,
@@ -2594,7 +2855,7 @@
           'quick',
           '<strong>Eine Arbeit</strong>' +
             [45, 60, 90].map((m) => btn('quick' + m, m + ' Min.')).join('') +
-            btn('setup', 'Mehrere Kurse', 'plus') +
+            btn('newCourses', 'Neue Kurse', 'plus') +
             btn('templates', 'Vorlage laden'),
         );
         const announcement = ts
@@ -2805,6 +3066,134 @@
         index = 0,
         templateName = '',
         selected = 0;
+      const hints = {
+        roomTitle: 'Optional. Der Text erscheint über den Kursen und im Protokoll. Ein leeres Feld bleibt leer.',
+        warningThresholdMinutes:
+          'Die Restzeit wird in den letzten Minuten farblich hervorgehoben. Die Uhr bleibt stumm.',
+        seconds: '„Letzte 5 Minuten“ zeigt zunächst volle Restminuten und kurz vor Ablauf auch Sekunden.',
+        globalNotice:
+          'Eine kurze Mitteilung für alle Kurse unterhalb der Uhren. Keine persönlichen Angaben eintragen.',
+        presetId:
+          'Die Vorlage setzt Dauer, Prüfungsablauf und Hilfsmittel. Eigene Kursnamen bleiben erhalten. Bitte die aktuellen Prüfungsvorgaben prüfen.',
+        title: 'Dieser Name steht auf der Uhr und im Protokoll. Ohne Eingabe erscheint eine neutrale Kursnummer.',
+        subject: 'Automatisch erkennt das Fach am Kurstitel. Hier lässt sich ein anderes Symbol auswählen.',
+        scheduled:
+          'Leer lassen für Sofortstart. Mit Uhrzeit aktiviert „Planen“ den nächsten Termin. Eine vergangene Uhrzeit gilt für morgen.',
+        totalDurationMinutes:
+          'Gesamte Arbeitszeit einschließlich Teil 1 und Sprachmittlung. Vorlauf und zusätzliche Auswahlzeit kommen hinzu.',
+        readingMinutes:
+          'Zeit zum Lesen, Auswählen oder Vorbereiten vor der Bearbeitung. 10 Minuten Vorlauf und 90 Minuten Arbeit ergeben 100 Minuten.',
+        mode: 'Einteilig läuft durch. Beim Abgabefenster bleibt das Gesamtende fest. Beim Einsammel-Stopp kann Teil 2 auf Ihre Freigabe warten.',
+        name: 'Kurze Bezeichnung der ersten Phase auf der Anzeige, etwa „Kopfrechnen“.',
+        durationMinutes:
+          'Dieser Anteil ist bereits in der Bearbeitungszeit enthalten. Bei 90 Minuten insgesamt und 20 Minuten Teil 1 bleiben 70 Minuten.',
+        autoTransition: 'Manuell wartet die Uhr beim Einsammeln. Nahtlos beginnt Teil 2 sofort nach Teil 1.',
+        afterMinutes:
+          'Diese Auswahlzeit wird zusätzlich nach Teil 1 und einer eventuell geplanten Sprachmittlung gewährt.',
+        mediationMinutes: 'Beginnt nach Teil 1. Diese Minuten sind bereits in der Bearbeitungszeit enthalten.',
+        label: 'Nur neutrale Bezeichnungen verwenden. Die Gruppe erscheint für alle sichtbar auf der Kachel.',
+        value: 'Gilt für dieses Zeitfenster. Prozentwerte werden auf volle Minuten aufgerundet.',
+        type: '20 Prozent bei 90 Minuten ergeben 18 zusätzliche Minuten. Der Vorlauf zählt nicht mit.',
+        applyToPhase1:
+          'Nur Gesamtende verlängert die späteste Abgabe. „Auch Teil 1“ verschiebt zusätzlich die Frist des ersten Teils.',
+        template: 'Speichert die Raumplanung ohne laufende Zeiten und Protokoll in diesem Browser.',
+        custom:
+          'Ergänzt die erlaubten Hilfsmittel auf der Anzeige. Bei zwei Teilen gelten diese Angaben für Teil 2.',
+      };
+      function attachHints(container) {
+        const tip = document.createElement('div');
+        tip.id = 'field-tip';
+        tip.setAttribute('role', 'tooltip');
+        tip.hidden = true;
+        container.append(tip);
+        let current;
+        function hide() {
+          current?.setAttribute('aria-expanded', 'false');
+          tip.hidden = true;
+          current = null;
+        }
+        function show(button, text) {
+          hide();
+          current = button;
+          button.setAttribute('aria-expanded', 'true');
+          tip.textContent = text;
+          tip.hidden = false;
+          const rect = button.getBoundingClientRect();
+          const x = Math.max(10, Math.min(innerWidth - tip.offsetWidth - 10, rect.left - 12));
+          tip.style.left = x + 'px';
+          tip.style.top =
+            (rect.bottom + tip.offsetHeight + 12 < innerHeight
+              ? rect.bottom + 6
+              : rect.top - tip.offsetHeight - 6) + 'px';
+        }
+        container.onscroll = hide;
+        container.oncancel = (e) => {
+          if (current) {
+            e.preventDefault();
+            hide();
+          }
+        };
+        container.onpointerdown = (e) => {
+          if (!e.target.closest('.info')) hide();
+        };
+        for (const field of container.querySelectorAll('label > [data-key]')) {
+          const key = field.dataset.key.replace(/^\d+/, '');
+          if (!hints[key]) continue;
+          const label = field.parentElement;
+          const caption = document.createElement('span');
+          const wrap = document.createElement('div');
+          wrap.className = 'setting';
+          caption.className = 'caption';
+          label.before(wrap);
+          wrap.append(caption, field);
+          const title = label.textContent;
+          label.htmlFor = field.id = 'setting-' + field.dataset.key;
+          caption.append(label);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'info';
+          b.textContent = 'i';
+          b.setAttribute('aria-label', 'Erklärung zu ' + title);
+          b.setAttribute('aria-expanded', 'false');
+          b.setAttribute('aria-controls', tip.id);
+          const explanation = document.createElement('span');
+          explanation.className = 'sr';
+          explanation.id = field.id + '-desc';
+          explanation.textContent = hints[key];
+          b.setAttribute('aria-describedby', explanation.id);
+          field.setAttribute('aria-describedby', explanation.id);
+          caption.append(b, explanation);
+          b.onpointerenter = (e) => {
+            if (e.pointerType === 'mouse') show(b, hints[key]);
+          };
+          b.onpointerleave = () => {
+            if (current === b && document.activeElement !== b) hide();
+          };
+          b.onfocus = () => show(b, hints[key]);
+          b.onblur = () => {
+            if (current === b) hide();
+          };
+          let wasOpen = false;
+          b.onpointerdown = (e) => {
+            wasOpen = current === b && e.pointerType !== 'mouse';
+          };
+          b.onclick = () => {
+            if (wasOpen) hide();
+            else show(b, hints[key]);
+            wasOpen = false;
+          };
+        }
+      }
+
+      let panel = 'courses';
+      function showPanel(name) {
+        panel = name;
+        const el = $('setup');
+        for (const section of el.querySelectorAll('[data-panel]')) section.hidden = section.dataset.panel !== name;
+        for (const tab of el.querySelectorAll('[data-section]'))
+          tab.setAttribute('aria-pressed', String(tab.dataset.section === name));
+        el.scrollTop = 0;
+      }
       const input = (key, title, value, type = 'text', limit = 60) =>
         `<label>${title}<input data-key="${key}" type="${type}" value="${esc(value)}" maxlength="${limit}" ${type === 'number' ? 'min="0" max="480"' : ''}></label>`;
       const select = (key, title, value, options) =>
@@ -2815,17 +3204,22 @@
           })
           .join('')}</select></label>`;
       const allIdle = (r) => r.tracks.every((t) => t.runtime.status === 'idle');
-      function openSetup(i = 0, quickMinutes = null) {
+      function openSetup(i = 0, quickMinutes = null, fresh = false) {
         if (quickMinutes != null && !allIdle(room))
           return alert('Für eine neue Arbeit zuerst das Protokoll sichern und die Sitzung zurücksetzen.');
-        draft = structuredClone(room);
+        draft = fresh ? { ...defaultRoom(), theme: room.theme } : structuredClone(room);
+        panel = 'courses';
         index = i;
-        if (quickMinutes != null) {
+        if (quickMinutes === 0) {
+          draft.roomTitle = '';
+          draft.tracks = [neutralTrack(1)];
+          index = 0;
+        } else if (quickMinutes != null) {
           const presetIndex = presets.findIndex(
             (p) => p.group === 'Sek I Klassenarbeit' && p.totalDurationMinutes === quickMinutes && !p.phase1,
           );
           if (presetIndex < 0) return;
-          draft.roomTitle = 'Klassenarbeit';
+          draft.roomTitle = '';
           draft.tracks = [trackFrom(presetIndex, 1)];
           index = 0;
         }
@@ -2868,7 +3262,7 @@
               .join(', ');
             return (
               '<li><strong>' +
-              esc(t.title || 'Kurs ohne Titel') +
+              esc(t.title.trim() || 'Kurs ' + t.id) +
               '</strong> · Beginn ' +
               fixed +
               ' · Ende ' +
@@ -2891,6 +3285,7 @@
           categories.get(preset.group).push([preset, i]);
         });
         const choices = [...categories]
+          .sort(([a], [b]) => Number(b === 'Eigene Vorlage') - Number(a === 'Eigene Vorlage'))
           .map(
             ([group, items]) =>
               '<optgroup label="' +
@@ -2904,10 +3299,10 @@
                     '"' +
                     (t.presetId === i ? ' selected' : '') +
                     '>' +
-                    esc(preset.title) +
-                    ' · ' +
-                    preset.totalDurationMinutes +
-                    ' Min.</option>',
+                    (preset.group === 'Eigene Vorlage'
+                      ? 'Ohne Vorlage · Freie Dauer'
+                      : esc(preset.title) + ' · ' + preset.totalDurationMinutes + ' Min.') +
+                    '</option>',
                 )
                 .join('') +
               '</optgroup>',
@@ -2917,28 +3312,19 @@
         const canSort = allIdle(draft) && draft.tracks.length > 1;
         const open = (id) => ($(id)?.open ? ' open' : '');
         $('setup').innerHTML =
-          `<div class="row"><h2 style="margin-right:auto">Klausuruhr einrichten</h2>${btn('close', 'Abbrechen')}</div>
-  <small>100 % lokal im Browser · Keine Schülerdaten · Datenschutz-Stufe 0</small>
-  <p>Keine Namen, Initialen oder Diagnosen eintragen. Zeiten und Hilfsmittel vor dem Einsatz anhand der aktuellen Vorgaben prüfen.</p>
-  <div class="row">${input('roomTitle', 'Raum / Termin', draft.roomTitle, 'text', 70)}${select(
-    'warningThresholdMinutes',
-    'Warnung vor Ende',
-    draft.warningThresholdMinutes,
-    [5, 10, 15].map((n) => [n, n + ' Min.']),
-  )}${select('seconds', 'Sekunden', draft.seconds ?? 'always', [
-    ['off', 'Aus'],
-    ['last5', 'Letzte 5 Minuten'],
-    ['always', 'Immer'],
-  ])}</div>
-  ${input('globalNotice', 'Hinweis auf der Anzeige', draft.globalNotice, 'text', 150)}
-  <hr><div class="row setup-tracks">${draft.tracks.map((x, i) => btn('tab' + i, esc(x.title || 'Spur ' + (i + 1)), '', index === i ? 'primary' : '', x.title || 'Spur ' + (i + 1))).join('')}${draft.tracks.length < 8 ? btn('add', 'Spur hinzufügen', 'plus') : ''}</div>
+          `<div class="row topline"><h2 style="margin-right:auto">Klausuruhr einrichten</h2>${btn('help', 'Hilfe', 'help')}${btn('close', 'Abbrechen')}</div>
+  <div class="panelTabs" role="group" aria-label="Einstellungen">
+  <button type="button" data-section="courses">Kurse</button>
+  <button type="button" data-section="room">Raum &amp; Anzeige</button>
+  <button type="button" data-section="templates">Vorlagen</button></div>
+  <p class="privacyNote">Keine Namen, Initialen oder Diagnosen eingeben. Prüfungszeiten und Hilfsmittel vor dem Start prüfen.</p>
+  <div data-panel="courses"><div class="row setup-tracks">${draft.tracks.map((x, i) => btn('tab' + i, esc(x.title.trim() || 'Kurs ' + x.id), '', index === i ? 'primary' : '', x.title.trim() || 'Kurs ' + x.id)).join('')}${draft.tracks.length < 8 ? btn('add', 'Kurs hinzufügen', 'plus') : ''}</div>
   ${locked ? '<p>Diese Spur ist gestartet oder geplant. Einstellungen sind gesperrt.</p>' : ''}
   <fieldset ${locked ? 'disabled' : ''}>
-  <label>Prüfungsvorlage<select data-key="presetId">${choices}</select></label>
+  <label>Prüfungsvorlage (optional)<select data-key="presetId">${choices}</select></label>
   <div class="row"><span id="previewIcon" class="symbol">${subjectIcon(t, 'paper')}</span>${input('title', 'Kurs / Fach', t.title)}${select('subject', 'Fachsymbol', t.subject || '', [['', 'Automatisch'], ...Object.keys(subjects).sort((a, b) => a.localeCompare(b, 'de'))])}${input('scheduled', 'Geplanter Start', t.scheduled, 'time')}</div>
-  <small>Ohne Uhrzeit startet die Arbeit per Knopfdruck. Vergangene Uhrzeiten gelten für morgen.</small>
+
   <div class="row">${input('totalDurationMinutes', 'Bearbeitung (1–480 Min.)', t.totalDurationMinutes, 'number')}${input('readingMinutes', 'Vorlauf vor Beginn (Min.)', t.readingMinutes, 'number')}</div>
-  <details id="setupPractice"${open('setupPractice')}><summary>Praxiszuschlag</summary><div class="row"><label>Zusätzliche Bearbeitungszeit (1–45 Min.)<input id="practiceMinutes" type="number" min="1" max="45" step="1" value="45"></label>${btn('practice', 'Zur Bearbeitungszeit addieren')}</div></details>
   ${select('mode', 'Prüfungsablauf', p?.mode || 'none', [
     ['none', 'Einteilig'],
     ['max_window', 'Gleitendes Abgabefenster'],
@@ -2957,7 +3343,8 @@
       : ''
   }
   ${p ? '<div class="row">' + input('afterMinutes', 'Auswahl in Teil 2 (Min.)', t.afterMinutes ?? 0, 'number') + input('mediationMinutes', 'Sprachmittlung (Min.)', t.mediationMinutes ?? 0, 'number') + '</div><small>Auswahlzeit kommt hinzu. Sprachmittlung ist in der Bearbeitungszeit enthalten und beginnt direkt nach Teil 1.</small>' : ''}
-  <details id="setupAids"${open('setupAids') || (t.allowedAids.some((a) => a !== aids[0]) ? ' open' : '')}><summary>Hilfsmittel ${p ? 'für Teil 2' : ''}</summary>
+  <h3 class="sectionTitle">Weitere Optionen</h3>
+  <details id="setupAids" ${open('setupAids') || (t.allowedAids.some((a) => a !== aids[0]) ? ' open' : '')}><summary>Hilfsmittel ${p ? 'für Teil 2' : ''}</summary>
 
   <div class="row">${aids.map((a, i) => `<button data-act="aid${i}" aria-pressed="${t.allowedAids.includes(a)}">${a}</button>`).join('')}</div>
   ${input('custom', 'Weiteres Hilfsmittel', t.allowedAids.find((a) => !aids.includes(a)) || '')}</details>
@@ -2987,8 +3374,24 @@
   }${btn('del' + j, 'Entfernen')}</div>`,
     )
     .join('')}
-  <div class="row">${available.length ? btn('nta', 'Zeitzugabe hinzufügen', 'plus') : ''}</div></details><div class="row">${draft.tracks.length > 1 ? btn('remove', 'Spur löschen') : ''}</div></fieldset>
-  <details id="setupTemplates"${open('setupTemplates')}><summary>Raumvorlagen</summary>
+  <div class="row">${available.length ? btn('nta', 'Zeitzugabe hinzufügen', 'plus') : ''}</div></details>  <details id="setupPractice"${open('setupPractice')}><summary>Praxiszuschlag</summary><div class="row"><label>Zusätzliche Bearbeitungszeit (1–45 Min.)<input id="practiceMinutes" type="number" min="1" max="45" step="1" value="45"></label>${btn('practice', 'Zur Bearbeitungszeit addieren')}</div></details>
+<div class="row">${draft.tracks.length > 1 ? btn('remove', 'Kurs entfernen') : ''}</div></fieldset>
+  </div>
+  <div data-panel="room"><h3 class="sectionTitle">Für alle Kurse</h3>  <div class="row">${input('roomTitle', 'Raum / Termin (optional)', draft.roomTitle, 'text', 70)}${select(
+    'warningThresholdMinutes',
+    'Warnung vor Ende',
+    draft.warningThresholdMinutes,
+    [5, 10, 15].map((n) => [n, n + ' Min.']),
+  )}${select('seconds', 'Sekunden', draft.seconds ?? 'always', [
+    ['off', 'Aus'],
+    ['last5', 'Letzte 5 Minuten'],
+    ['always', 'Immer'],
+  ])}</div>
+  ${input('globalNotice', 'Hinweis auf der Anzeige', draft.globalNotice, 'text', 150)}
+</div>
+  <div data-panel="templates" id="setupTemplates">
+  <h3 class="sectionTitle">Raumvorlagen</h3>
+  <p>Hier können Sie alle Kurse zusammen speichern oder laden. Laufzeiten und Protokolle bleiben außen vor.</p>
   <div class="row">${input('template', 'Vorlagenname', templateName)}${btn('store', 'Lokal speichern')}${btn('export', 'JSON exportieren')}</div>
   ${
     templates.length
@@ -3000,9 +3403,20 @@
         )}${btn('load', 'Laden')}${btn('forget', 'Löschen')}</div>`
       : ''
   }
-  <label>JSON importieren<input type="file" id="file" accept=".json,application/json"></label></details>
+  <label>JSON importieren<input type="file" id="file" accept=".json,application/json"></label></div>
   <section class="setup-review" aria-label="Zeitübersicht"><div class="row"><h3>Zeitübersicht</h3>${canSort ? btn('sort', 'Nach Ende sortieren') : ''}</div><ul id="setupOverview">${setupOverview()}</ul></section>
-  <div class="row setup-bottom">${btn('apply', 'Übernehmen', '', 'primary')}</div>`;
+  <div class="row setup-bottom"><small>100 % lokal im Browser · Keine Schülerdaten · Datenschutz-Stufe 0</small>${btn('apply', 'Übernehmen', '', 'primary')}</div>`;
+        const el = $('setup');
+        const field = (key) => el.querySelector('[data-key="' + key + '"]');
+        field('roomTitle').placeholder = 'z. B. Nachschreibetermin · Raum A204';
+        field('globalNotice').placeholder = 'z. B. Bitte leise abgeben';
+        field('title').placeholder = 'Kurs ' + t.id;
+        if (t.title === 'Kurs ' + t.id) field('title').value = '';
+        for (const b of el.querySelectorAll('[data-section]')) b.onclick = () => showPanel(b.dataset.section);
+        attachHints(el);
+        const scroll = el.scrollTop;
+        showPanel(panel);
+        el.scrollTop = scroll;
       }
       $('setup').oninput = (e) => {
         const el = e.target,
@@ -3014,7 +3428,9 @@
         else if (k === 'selected') selected = +v;
         else if (k === 'presetId') {
           const next = trackFrom(+v, t.id);
-          next.title = t.title === presets[t.presetId]?.title ? next.title : t.title;
+          if (t.title.trim() && !/^Kurs \d+$/.test(t.title) && t.title !== presets[t.presetId]?.title)
+            next.title = t.title;
+          else if (next.group === 'Eigene Vorlage') next.title = 'Kurs ' + t.id;
           next.subject = t.subject || '';
           next.scheduled = t.scheduled || next.scheduled;
           next.ntaList = t.ntaList.map((n) => ({
@@ -3049,6 +3465,10 @@
           t.phase1[k] = k === 'autoTransition' ? v === 'true' : v;
         else if (k === 'title') {
           t.title = v;
+          const tab = $('setup').querySelector('[data-act="tab' + index + '"]');
+          tab.textContent = v.trim() || 'Kurs ' + t.id;
+          tab.title = tab.textContent;
+          tab.setAttribute('aria-label', tab.textContent);
         } else t[k] = v;
         $('previewIcon').innerHTML = subjectIcon(t, 'paper');
         $('setupOverview').innerHTML = setupOverview();
@@ -3058,6 +3478,7 @@
           return alert('Vor dem Laden zuerst die Sitzung zurücksetzen.');
         try {
           draft = parseConfig(json);
+          panel = 'courses';
           index = 0;
           drawSetup();
         } catch {
@@ -3077,9 +3498,8 @@
         if (a.startsWith('tab')) index = j;
         if (a === 'add' && draft.tracks.length < 8) {
           index = draft.tracks.length;
-          const presetId = presets.findIndex((p) => p.group === 'Eigene Vorlage');
           draft.tracks.push(
-            trackFrom(presetId, 1 + Math.max(...room.tracks.map((x) => x.id), ...draft.tracks.map((x) => x.id))),
+            neutralTrack(1 + Math.max(...room.tracks.map((x) => x.id), ...draft.tracks.map((x) => x.id))),
           );
         }
         if (a === 'practice' && t.runtime.status === 'idle') {
@@ -3142,13 +3562,14 @@
             )
           )
             return alert('Teil 1 und Sprachmittlung müssen zusammen kürzer sein als die Bearbeitungszeit.');
+          for (const course of draft.tracks) if (!course.title.trim()) course.title = 'Kurs ' + course.id;
           const data = configOf(draft),
             json = JSON.stringify(data, null, 2);
           try {
             parseConfig(json);
           } catch {
             return alert(
-              'Bitte alle Spuren prüfen. Kurs und Phasenname erforderlich. Ganze Minuten bis 480, Teil 1 kürzer als die Bearbeitung, Zugaben positiv und Bezeichnungen eindeutig.',
+              'Bitte alle Kurse prüfen. Bei zwei Teilen den Phasennamen angeben. Ganze Minuten bis 480, Teil 1 kürzer als die Bearbeitung, Zugaben positiv und Bezeichnungen eindeutig.',
             );
           }
           if (a === 'apply') {
@@ -3349,7 +3770,11 @@
           render();
           return;
         }
-        if (a === 'help') return $('help').showModal();
+        if (a === 'help') {
+          $('help').showModal();
+          $('help').scrollTop = 0;
+          return;
+        }
         if (welcome && ['paper', 'toggle', 'lock'].includes(a)) return;
         if (a === 'supervise') return openSupervision();
         if (a === 'mono') {
@@ -3357,15 +3782,16 @@
           render();
           return;
         }
+        if (a === 'newCourses' && allIdle(room)) return openSetup(0, null, true);
         if (a.startsWith('quick')) return openSetup(0, +a.slice(5));
         if (a === 'templates') {
           openSetup();
-          $('setupTemplates').open = true;
-          $('setupTemplates').scrollIntoView();
+          showPanel('templates');
           return;
         }
         if (a === 'close') {
-          document.querySelector('dialog[open]').close();
+          if ($('help').open) $('help').close();
+          else document.querySelector('dialog[open]').close();
           return;
         }
         if ($('setup').open) {

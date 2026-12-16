@@ -17,7 +17,7 @@ Kollegien, die die Werkzeuge über IServ oder die Schulhomepage erreichen möcht
 
 ## Installation
 Die Seite wird über GitHub Pages ausgeliefert. Anschließend verlinkt die Schule die Adresse in IServ.
-Die Klausuruhr wird aus dem Release v0.1.0 direkt mitgeliefert. Die Kacheln verwenden folgende Pfade (`../curriculr-rubriken/`, `../curriculr-promptgenerator/`, `../curriculr-notenschluessel/`, `klausuruhr.html`).
+Die Klausuruhr wird aus dem Release v0.2.0 direkt mitgeliefert. Die Kacheln verwenden folgende Pfade (`../curriculr-rubriken/`, `../curriculr-promptgenerator/`, `../curriculr-notenschluessel/`, `klausuruhr.html`).
 
 ## Datenschutz
 **Datenklasse 0:** keine personenbezogenen Daten. Einzelheiten stehen in [DATENSCHUTZ.md](DATENSCHUTZ.md).
