@@ -4,6 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) · [Semantic Ve
 
 ## [Unreleased]
 
+## [0.3.0] – 2026-12-16
+
+### Geändert
+- Klausuruhr 0.2.0 mit neutralen Kursen, freier Dauer, Infopunkten und einer Kurzanleitung.
+
 ## [0.2.1] – 2026-12-16
 
 ### Geändert
