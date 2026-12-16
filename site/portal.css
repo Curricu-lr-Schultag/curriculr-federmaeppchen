@@ -5,7 +5,8 @@ a { color: var(--cl-marine-800); }
 .skip-link:focus { top: var(--cl-space-2); }
 
 .cl-header { flex-wrap: wrap; }
-.brand img { display: block; height: 32px; width: auto; }
+.brand { display: block; width: 184px; height: 60px; overflow: hidden; }
+.brand img { display: block; width: 248px; height: auto; margin: -20px 0 0 -32px; }
 .cl-header__actions a { text-decoration: none; }
 
 .page { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: var(--cl-space-12) var(--cl-space-4); box-sizing: border-box; }
@@ -111,4 +112,12 @@ h2 { font: var(--cl-text-heading); margin: var(--cl-space-8) 0 var(--cl-space-3)
   --cl-danger-bg:  #FEF2F2;
   }
   :root:has(#theme:checked) .dark-logo, :root:not(:has(#theme:checked)) .light-logo { display: none; }
+}
+
+/* Die Hintergrundfarbe entspricht der dunklen Logo-Datei. */
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(#theme:checked)) .cl-header { background: #0d1117; }
+}
+@media (prefers-color-scheme: light) {
+  :root:has(#theme:checked) .cl-header { background: #0d1117; }
 }

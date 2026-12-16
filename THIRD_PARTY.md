@@ -7,6 +7,7 @@
 | Kachelbilder Rubriken und Promptgenerator | `site/img/rubriken.jpg`, `site/img/promptgenerator.jpg` | eigene Werke, mit KI (Google Nano Banana) erzeugt und zugeschnitten; CC BY 4.0 | – |
 | Kachelbild Notenschlüssel | `site/img/notenschluessel.jpg` | für die Verwendung im Federmäppchen bereitgestellt | Projektbetreiber |
 | Kachelbild Klausuruhr | `site/img/klausuruhr.jpg` | für die Verwendung im Federmäppchen bereitgestellt | Projektbetreiber |
+| Logo in zwei Varianten und Symbol des Federmäppchens | `site/logo/federmaeppchen-*.png` | für das Federmäppchen bereitgestellt, von der allgemeinen Bildlizenz ausgenommen | Projektbetreiber |
 
 ## Lucide (ISC)
 Copyright (c) Lucide Icons and Contributors
