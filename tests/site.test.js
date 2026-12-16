@@ -1,6 +1,8 @@
 // Guards the static pages: broken links, foreign resources, version drift.
 const { test } = require('node:test');
 const assert = require('node:assert');
+const { createHash } = require('node:crypto');
+const { runInNewContext } = require('node:vm');
 const { readFileSync, readdirSync, existsSync } = require('node:fs');
 const { join } = require('node:path');
 
@@ -38,4 +40,52 @@ for (const name of readdirSync(site).filter((f) => f.endsWith('.html'))) {
 test('index.html: je eine Kachel pro Werkzeug', () => {
   const html = readFileSync(join(site, 'index.html'), 'utf8');
   for (const tool of TOOLS) assert.equal(html.split(`href="${tool}"`).length - 1, 1, tool);
+});
+
+
+test('index.html: Erklärvideo lädt ausdrücklich erst nach dem Klick', () => {
+  const html = readFileSync(join(site, 'index.html'), 'utf8');
+  const [video] = html.match(/<video\b[^>]*>[\s\S]*?<\/video>/);
+  assert.match(video, /preload="none"/);
+  assert.doesNotMatch(video, /\b(?:src|poster)\s*=|<source\b|<track\b/);
+  assert.match(html, /<summary class="tutorial__summary">[\s\S]*Video und Sprecherstimme sind KI-generiert\.[\s\S]*?<\/summary>/);
+
+  const [, script] = html.match(/<script>([\s\S]*?)<\/script>/);
+  const hash = createHash('sha256').update(script).digest('base64');
+  assert.ok(html.includes(`script-src 'sha256-${hash}'`));
+  let requests = 0;
+  let starts = 0;
+  let pauses = 0;
+  const play = {
+    href: 'media/federmaeppchen-erklaert.mp4',
+    addEventListener(event, callback) { this[event] = callback; },
+    focus() {},
+  };
+  const player = {
+    hidden: true,
+    set src(value) { assert.equal(value, play.href); requests++; },
+    addEventListener(event, callback) { this[event] = callback; },
+    play() { starts++; return Promise.resolve(); },
+    focus() {},
+    pause() { pauses++; },
+  };
+  const error = { hidden: true };
+  const tutorial = {
+    open: false,
+    querySelector(selector) {
+      return { '#tutorial-play': play, '#tutorial-player': player, '#tutorial-fehler': error }[selector];
+    },
+    addEventListener(event, callback) { this[event] = callback; },
+  };
+  runInNewContext(script, { document: { querySelector: () => tutorial } });
+  tutorial.open = true;
+  tutorial.toggle();
+  assert.equal(requests, 0);
+  play.click({ preventDefault() {} });
+  assert.equal(requests, 1);
+  assert.equal(starts, 1);
+  assert.equal(player.hidden, false);
+  tutorial.open = false;
+  tutorial.toggle();
+  assert.equal(pauses, 1);
 });

@@ -1,6 +1,6 @@
 # Curricu:lr Federmäppchen
 
-Übersichtsseite mit Kacheln für die Werkzeuge der Familie. Reines HTML und CSS, kein Build, kein JavaScript.
+Übersichtsseite mit Kacheln für die Werkzeuge der Familie. Statische Seite aus HTML und CSS ohne Build. Ein kurzes Skript aktiviert das Erklärvideo erst nach dem Klick.
 Zweck und Abweichungen: `PRODUCT.md`. Familien-Regeln: `.claude/rules/curriculr/`.
 
 ## Befehle
