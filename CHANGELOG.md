@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) · [Semantic Ve
 
 ## [Unreleased]
 
+### Neu
+- Das Erklärvideo ist über eine ausklappbare Leiste erreichbar und wird erst beim Start der Wiedergabe geladen. Video und Sprecherstimme sind als KI-generiert gekennzeichnet.
+
 ## [0.3.0] – 2026-12-16
 
 ### Geändert

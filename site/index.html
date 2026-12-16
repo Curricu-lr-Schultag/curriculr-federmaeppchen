@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; script-src 'sha256-CRvkuZ5PAGTFrxwWiCVirUFjLcv+dccxgZj5TZSTako='; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Die Werkzeuge der Curricu:lr-Familie an einem Ort.">
   <title>Curricu:lr Federmäppchen</title>
   <link rel="icon" type="image/png" href="logo/federmaeppchen-icon.png">
@@ -86,6 +86,23 @@
         </a>
       </li>
     </ul>
+
+    <details class="tutorial cl-no-print" id="tutorial">
+      <summary class="tutorial__summary">
+        <svg class="tutorial__icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="m9 6 10 6-10 6z"/></svg>
+        <span>
+          <strong id="tutorial-title">Erklärvideo zum Federmäppchen</strong>
+          <span id="tutorial-hinweis">Video und Sprecherstimme sind KI-generiert.</span>
+        </span>
+        <svg class="tutorial__chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <div class="tutorial__content">
+        <p id="tutorial-fehler" class="tutorial__error" role="status" hidden>Das Video konnte nicht geladen werden. Die Wiedergabe kann erneut gestartet werden.</p>
+        <a id="tutorial-play" class="cl-button" href="media/federmaeppchen-erklaert.mp4">Video abspielen</a>
+        <video id="tutorial-player" controls playsinline preload="none" width="1920" height="1080"
+          aria-labelledby="tutorial-title" aria-describedby="tutorial-hinweis" hidden></video>
+      </div>
+    </details>
   </main>
 
   <footer class="cl-footer">
@@ -93,5 +110,32 @@
     <a href="datenschutz.html">Datenschutz</a> ·
     <a href="hilfe.html">Hilfe</a>
   </footer>
+  <script>
+    const tutorial = document.querySelector('#tutorial');
+    const play = tutorial.querySelector('#tutorial-play');
+    const player = tutorial.querySelector('#tutorial-player');
+    const error = tutorial.querySelector('#tutorial-fehler');
+
+    play.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      error.hidden = true;
+      player.src = play.href;
+      player.hidden = false;
+      play.hidden = true;
+      player.focus({ preventScroll: true });
+      player.play().catch(() => {});
+    });
+
+    player.addEventListener('error', () => {
+      player.hidden = true;
+      play.hidden = false;
+      error.hidden = false;
+      if (tutorial.open) play.focus({ preventScroll: true });
+    });
+    tutorial.addEventListener('toggle', () => {
+      if (!tutorial.open) player.pause();
+    });
+  </script>
 </body>
 </html>
