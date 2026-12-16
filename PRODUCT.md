@@ -22,8 +22,7 @@
 ## Abweichungen vom Guide (mit Begründung)
 | Regel | Stand | Begründung |
 |---|---|---|
-| Schalter für helles/dunkles Design | fehlt | folgt der Geräteeinstellung; kein JavaScript nötig |
-| Einführungstour | fehlt | zwei Kacheln erklären sich selbst |
+| Einführungstour | fehlt | vier Kacheln erklären sich selbst |
 | Druckfuß mit Datum | nur Version | Seiten ohne JavaScript |
 | Kontrastprüfung in der CI | fehlt | nur Familien-Farben, dort geprüft |
 | Nach `main` nur per Pull Request | einmal übergangen | Die erste Fassung wurde direkt als `main` veröffentlicht, um keine persönlichen Kontodaten zu zeigen. Spätere Änderungen laufen über Pull Requests. |

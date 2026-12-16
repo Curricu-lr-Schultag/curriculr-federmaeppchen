@@ -1,0 +1,3467 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="application-version" content="0.1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:"
+    />
+    <title>Curricu:lr Klausuruhr</title>
+    <!-- Curricu:lr logos from curriculr-notenschluessel, MPL 2.0 https://mozilla.org/MPL/2.0/ -->
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --cl-marine-800: #00345c;
+        --cl-bg: #f3f5f9;
+        --cl-surface: #fff;
+        --cl-line: #e2e8f0;
+        --ink: #11273b;
+        --muted: #52647a;
+        --blue: #00589b;
+        --wash: #e6f4ff;
+        --on: #fff;
+        --green: #006451;
+        --mint: #e1f6ef;
+        --amber: #804000;
+        --cream: #fff2cf;
+        --purple: #47368a;
+        --lilac: #edeaff;
+      }
+      [data-theme='dark'] {
+        color-scheme: dark;
+        --cl-bg: #0b0f17;
+        --cl-surface: #131e2c;
+        --cl-line: #344456;
+        --cl-marine-800: #d9ecff;
+        --ink: #f8fafc;
+        --muted: #bccce0;
+        --blue: #b0dfff;
+        --wash: #12324a;
+        --on: #08223a;
+        --green: #a4f6df;
+        --mint: #103931;
+        --amber: #ffdb91;
+        --cream: #442e0c;
+        --purple: #ddd6ff;
+        --lilac: #302754;
+      }
+      body {
+        margin: 0;
+        background: var(--cl-bg);
+        color: var(--ink);
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        background: var(--cl-surface);
+        border: 1px solid var(--cl-line);
+        border-radius: 8px;
+        min-height: 40px;
+        padding: 8px 12px;
+        min-width: 0;
+      }
+      button,
+      a {
+        cursor: pointer;
+        color: var(--cl-marine-800);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      button,
+      .row,
+      header,
+      nav,
+      footer,
+      .brand,
+      .badge,
+      .phase,
+      .tools,
+      .course {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      button {
+        justify-content: center;
+        white-space: nowrap;
+      }
+      button:hover,
+      button[aria-pressed='true'] {
+        background: var(--wash);
+        border-color: var(--blue);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .primary,
+      .primary:hover {
+        color: var(--on);
+        background: var(--cl-marine-800);
+        border-color: transparent;
+      }
+      :focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 2px;
+      }
+      svg {
+        flex: none;
+      }
+      header,
+      footer {
+        padding: 14px 3vw;
+        background: var(--cl-surface);
+        border-bottom: 1px solid var(--cl-line);
+        justify-content: space-between;
+      }
+      .brand {
+        font-size: 20px;
+        font-weight: 700;
+        gap: 16px;
+        letter-spacing: -0.5px;
+      }
+      .brand svg {
+        width: 125px;
+        height: auto;
+      }
+      .brand span {
+        border-left: 1px solid var(--cl-line);
+        padding-left: 16px;
+      }
+      [data-theme='light'] .night,
+      [data-theme='dark'] .day,
+      [hidden] {
+        display: none !important;
+      }
+      nav,
+      .row,
+      .tools,
+      footer {
+        flex-wrap: wrap;
+      }
+      nav button {
+        border-color: transparent;
+      }
+      main {
+        width: 94%;
+        margin: auto;
+      }
+      .room {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: clamp(16px, 4vh, 48px) 0;
+      }
+      #clock {
+        font-size: clamp(40px, 4.2vw, 80px);
+        font-weight: 680;
+        letter-spacing: -0.04em;
+        line-height: 1.04;
+      }
+      #roomTitle {
+        font-size: 20px;
+        font-weight: 650;
+      }
+      small,
+      footer,
+      .muted,
+      label {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      #display {
+        color: var(--green);
+      }
+      #grid {
+        display: grid;
+        grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+        gap: 20px;
+      }
+      article {
+        --accent: var(--blue);
+        --pale: var(--wash);
+        background: var(--cl-surface);
+        border: 1px solid var(--cl-line);
+        border-radius: 12px;
+        padding: clamp(16px, 2vw, 36px);
+        text-align: center;
+        container-type: inline-size;
+        display: flex;
+        flex-direction: column;
+        overflow-wrap: anywhere;
+      }
+      article.language,
+      .finished {
+        --accent: var(--green);
+        --pale: var(--mint);
+      }
+      article.warn {
+        --accent: var(--amber);
+        --pale: var(--cream);
+      }
+      article.collecting {
+        --accent: var(--purple);
+        --pale: var(--lilac);
+        border: 2px solid var(--purple);
+      }
+      .course {
+        text-align: left;
+        gap: 12px;
+        font-size: clamp(18px, 4.2cqw, 34px);
+        line-height: 1.2;
+      }
+      .symbol {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        flex: none;
+      }
+      .symbol,
+      .badge,
+      .phase {
+        background: var(--pale);
+        color: var(--accent);
+      }
+      .badge {
+        margin-left: auto;
+        border-radius: 99px;
+        padding: 6px 12px;
+        font-size: 14px;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+      .badge:before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .times {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 24px;
+        margin: clamp(20px, 4vh, 50px) 0 0;
+        font-size: clamp(20px, 4.5cqw, 44px);
+        font-weight: 650;
+      }
+      .times small {
+        display: block;
+        font-weight: 500;
+      }
+      .times svg {
+        color: var(--muted);
+        margin-top: 20px;
+      }
+      .timer {
+        font-size: min(19.8cqw, 16vh);
+        letter-spacing: -0.055em;
+        font-weight: 700;
+        line-height: 1.22;
+        color: var(--cl-marine-800);
+      }
+      .warn .timer,
+      .collecting .timer,
+      .finished .timer {
+        color: var(--accent);
+      }
+      .bar {
+        height: 10px;
+        background: var(--cl-line);
+        border-radius: 10px;
+        position: relative;
+        margin: 12px 0 20px;
+      }
+      .bar b {
+        display: block;
+        height: 100%;
+        border-radius: 10px;
+        background: var(--accent);
+      }
+      .bar i {
+        position: absolute;
+        height: 18px;
+        width: 3px;
+        top: -4px;
+        background: var(--ink);
+        box-shadow: 0 0 0 2px var(--cl-surface);
+      }
+      .phase {
+        border-radius: 8px;
+        padding: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+        font-size: clamp(15px, 3cqw, 24px);
+        font-weight: 600;
+      }
+      .nta {
+        padding-top: 8px;
+        font-weight: 600;
+      }
+      .tools {
+        justify-content: center;
+        margin: 16px 0;
+        color: var(--muted);
+      }
+      .chip {
+        background: var(--cl-bg);
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+      .actions {
+        margin-top: auto;
+        justify-content: center;
+        padding-top: 16px;
+        border-top: 1px solid var(--cl-line);
+      }
+      .actions button {
+        flex: 1;
+      }
+      .single .timer {
+        font-size: min(19cqw, 26vh);
+      }
+      .dense article {
+        padding: 14px;
+      }
+      .dense .times {
+        margin: 6px 0;
+      }
+      .dense .timer {
+        font-size: min(16cqw, 8vh);
+      }
+      .dense .tools,
+      .dense .bar {
+        margin: 8px 0;
+      }
+      .dense .phase,
+      .dense .badge {
+        padding: 4px 8px;
+      }
+      .dense .actions {
+        padding-top: 6px;
+      }
+      .dense button {
+        padding: 6px;
+        min-height: 36px;
+      }
+      .dense .symbol {
+        width: 34px;
+        height: 34px;
+      }
+      .dense .course {
+        font-size: 17px;
+      }
+      #notice {
+        text-align: center;
+        font-size: 20px;
+        font-weight: 600;
+      }
+      footer {
+        background: none;
+        border: 0;
+        margin-top: 12px;
+      }
+      footer button {
+        background: none;
+        border: 0;
+      }
+      dialog {
+        background: var(--cl-surface);
+        color: var(--ink);
+        border: 1px solid var(--cl-line);
+        border-radius: 12px;
+        width: min(760px, 96vw);
+        padding: 24px;
+        max-height: 94dvh;
+      }
+      dialog::backdrop {
+        background: #001f3566;
+      }
+      h2,
+      h3 {
+        margin: 0;
+      }
+      h3 {
+        margin: 20px 0 10px;
+      }
+      label {
+        display: grid;
+        gap: 4px;
+        flex: 1 1 135px;
+        min-width: 0;
+      }
+      input,
+      select {
+        color: var(--ink);
+        width: 100%;
+        border-color: var(--muted);
+      }
+      fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+      }
+      dialog .row {
+        margin: 10px 0;
+      }
+      hr {
+        border: 0;
+        border-bottom: 1px solid var(--cl-line);
+        margin: 18px 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      td,
+      th {
+        padding: 6px;
+        text-align: left;
+        border-bottom: 1px solid var(--cl-line);
+        overflow-wrap: anywhere;
+      }
+      #sheet {
+        overflow: auto;
+      }
+      #sheet article {
+        display: block;
+        text-align: left;
+        border: 0;
+        padding: 0;
+      }
+      @media (max-width: 1050px) {
+        #grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .single#grid {
+          grid-template-columns: 1fr;
+        }
+        header {
+          flex-wrap: wrap;
+          gap: 12px;
+        }
+        .course {
+          flex-wrap: wrap;
+        }
+      }
+      @media (max-width: 720px) {
+        #grid {
+          grid-template-columns: 1fr;
+        }
+        nav {
+          width: 100%;
+          justify-content: space-between;
+        }
+        nav button {
+          padding: 6px;
+        }
+        .room {
+          gap: 12px;
+        }
+        .brand {
+          font-size: 18px;
+        }
+        .symbol {
+          width: 36px;
+          height: 36px;
+        }
+        .course {
+          font-size: 17px;
+        }
+        .badge {
+          font-size: 13px;
+        }
+        .row {
+          gap: 6px;
+        }
+        button {
+          padding: 8px;
+        }
+        .actions button {
+          white-space: normal;
+        }
+        .room > .row {
+          margin: 0;
+        }
+        .room .row {
+          flex-wrap: wrap;
+        }
+        dialog {
+          padding: 14px;
+        }
+      }
+      @media (pointer: coarse) {
+        button {
+          min-height: 44px;
+        }
+      }
+
+      .room {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+      }
+      #all {
+        justify-content: flex-end;
+      }
+      body:has(.dense) .room {
+        padding: 10px 0;
+      }
+      body:has(.dense) #clock {
+        font-size: 38px;
+      }
+      .dense#grid {
+        gap: 12px;
+      }
+      #notice:empty {
+        display: none;
+      }
+      #back {
+        display: none;
+      }
+      .projection header,
+      .projection footer,
+      .projection #all,
+      .projection .actions button:not([data-act='release']):not([data-act='handin']) {
+        display: none;
+      }
+      .projection .actions:not(:has([data-act='release'], [data-act='handin'])) {
+        display: none;
+      }
+      .projection #back {
+        display: flex;
+        justify-self: end;
+      }
+      .projection .room {
+        padding: 12px 0;
+      }
+      @media (min-width: 950px) and (max-width: 1050px) {
+        .dense#grid {
+          grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 900px) {
+        .room {
+          display: flex;
+        }
+      }
+      @media (max-height: 820px) and (min-width: 950px) {
+        .room {
+          padding: 16px 0;
+        }
+        article {
+          padding: 18px;
+        }
+        .times {
+          margin-top: 16px;
+        }
+        .tools {
+          margin: 12px 0;
+        }
+        .dense .times small {
+          display: inline;
+          margin-right: 6px;
+        }
+        .dense .times svg {
+          margin: 0;
+        }
+        .dense .tools {
+          margin: 4px 0;
+        }
+        .dense .course {
+          gap: 6px;
+        }
+        .dense .chip {
+          padding: 2px 6px;
+        }
+      }
+      @page {
+        size: A4;
+        margin: 15mm;
+      }
+      @media print {
+        body > *:not(#paper),
+        #paper button {
+          display: none !important;
+        }
+        html,
+        body,
+        #paper,
+        #sheet,
+        #sheet * {
+          color: black !important;
+          background: white !important;
+          overflow: visible !important;
+          color-scheme: light;
+        }
+        #paper {
+          position: static;
+          width: 100%;
+          max-width: none;
+          max-height: none;
+          padding: 0;
+          border: 0;
+          margin: 0;
+        }
+        #paper::backdrop {
+          display: none;
+        }
+        #sheet article {
+          container-type: normal;
+        }
+        tr,
+        .signature {
+          break-inside: avoid;
+        }
+        td,
+        th {
+          font-size: 10pt;
+        }
+        #paper input {
+          border: 0;
+        }
+        .signature {
+          margin-top: 40px;
+        }
+      }
+      #setup .row {
+        flex-wrap: wrap;
+      }
+      #setup fieldset {
+        min-width: 0;
+      }
+      #setup .setup-tracks button {
+        max-width: 100%;
+        white-space: normal;
+        text-align: left;
+      }
+      #setup details {
+        margin: 12px 0;
+        border-top: 1px solid var(--cl-line);
+        padding-top: 10px;
+      }
+      #setup summary {
+        cursor: pointer;
+        font-weight: 650;
+        padding-block: 4px;
+      }
+      #setup details[open] summary {
+        margin-bottom: 10px;
+      }
+      #setup .setup-review {
+        padding: 12px;
+        margin: 14px 0;
+        border: 1px solid var(--cl-line);
+        border-radius: 8px;
+        background: var(--wash);
+      }
+      #setup .setup-review h3 {
+        margin: 0 auto 0 0;
+      }
+      #setup .setup-review ul {
+        margin: 8px 0 0;
+        padding-left: 20px;
+      }
+      #setup .setup-review li + li {
+        margin-top: 6px;
+      }
+      nav a {
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        gap: 8px;
+        padding: 8px 12px;
+      }
+      nav a:hover {
+        background: var(--wash);
+        border-radius: 8px;
+      }
+      #workbar,
+      #quick {
+        padding: 10px 0;
+        gap: 8px;
+      }
+      #workbar {
+        border-bottom: 1px solid var(--cl-line);
+      }
+      #workbar button:nth-child(4) {
+        margin-left: auto;
+      }
+      #quick {
+        padding-bottom: 0;
+      }
+      #quick button {
+        min-height: 36px;
+        padding: 6px 12px;
+      }
+      #quick strong {
+        margin-right: 4px;
+      }
+      .timerLabel {
+        display: block;
+        font-weight: 650;
+        margin-top: 8px;
+        color: var(--ink);
+      }
+      .nta {
+        font-size: clamp(17px, 3cqw, 26px);
+      }
+      .ntaActions {
+        justify-content: center;
+      }
+      .ntaActions button {
+        font-size: 14px;
+        min-height: 36px;
+        padding: 5px 10px;
+      }
+      .times {
+        margin-top: 12px;
+      }
+      .times > div:last-child {
+        font-size: 1.22em;
+        color: var(--cl-marine-800);
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      #unlock,
+      .projection #workbar,
+      .projection #quick,
+      .projection .ntaActions,
+      .locked header,
+      .locked #workbar,
+      .locked #quick,
+      .locked #all,
+      .locked .actions,
+      .locked .ntaActions,
+      .locked footer,
+      .locked #back {
+        display: none;
+      }
+      .locked #unlock {
+        display: flex;
+        position: fixed;
+        right: 2vw;
+        top: 10px;
+        z-index: 5;
+      }
+      .locked .room {
+        padding-right: 150px;
+      }
+      [data-theme='mono'] {
+        --cl-marine-800: #111;
+        --cl-bg: #fafafa;
+        --cl-line: #bbb;
+        --ink: #111;
+        --muted: #444;
+        --blue: #111;
+        --wash: #eee;
+        --mint: #eee;
+        --green: #111;
+        --amber: #111;
+        --cream: #ddd;
+        --purple: #111;
+        --lilac: #ddd;
+        filter: grayscale(1);
+      }
+      [data-theme='mono'] .night {
+        display: none;
+      }
+      [data-theme='mono'] .warn {
+        border: 3px solid;
+      }
+      .dense .course {
+        flex-wrap: wrap;
+      }
+      .dense .timerLabel {
+        margin: 0;
+      }
+      .dense .times {
+        gap: 10px;
+      }
+      .dense .times small {
+        font-size: 13px;
+      }
+      .eight .course {
+        font-size: 16px;
+      }
+      .eight .tools,
+      .eight .actions {
+        gap: 4px;
+      }
+      .dense button,
+      .dense .badge {
+        white-space: normal;
+      }
+      .projection .dense .nta {
+        font-size: 19px;
+      }
+      .projection .dense .times {
+        font-size: 24px;
+      }
+      @media (min-width: 950px) {
+        .room {
+          padding: 14px 0;
+        }
+        #clock {
+          font-size: 46px;
+        }
+      }
+      @media (max-width: 950px) {
+        #workbar button:nth-child(4) {
+          margin: 0;
+        }
+        .room {
+          padding: 12px 0;
+        }
+        nav a {
+          padding: 6px;
+        }
+        #workbar button,
+        #quick button {
+          flex: auto;
+        }
+      }
+      @media (max-width: 540px) {
+        nav button,
+        nav a {
+          font-size: 13px;
+          gap: 4px;
+          padding: 4px;
+        }
+        nav {
+          gap: 0;
+        }
+        .course {
+          flex-wrap: wrap;
+        }
+        #setup button {
+          white-space: normal;
+        }
+        #setup .row label {
+          min-width: 100px;
+        }
+        .locked .room {
+          padding-top: 56px;
+          padding-right: 0;
+        }
+      }
+
+      #intro {
+        max-width: 1160px;
+        margin: 6vh auto;
+      }
+      body:not(.welcome) #intro,
+      .welcome :is(#workbar, #quick, .room, #grid, #notice, footer button) {
+        display: none;
+      }
+      #intro > .row {
+        justify-content: space-between;
+        margin-bottom: 32px;
+      }
+      #intro h1 {
+        font-size: clamp(28px, 3vw, 44px);
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        margin: 0;
+      }
+      #intro p {
+        font-size: 17px;
+        color: var(--muted);
+        margin: 10px 0;
+      }
+      .introclock {
+        font-size: clamp(36px, 5vw, 70px);
+        font-weight: 650;
+        letter-spacing: -0.04em;
+        color: var(--cl-marine-800);
+      }
+      .choices {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+      .choices section {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        background: var(--cl-surface);
+        padding: clamp(16px, 2vw, 32px);
+        border: 1px solid var(--cl-line);
+        border-radius: 12px;
+      }
+      .choices h2 {
+        margin-top: 24px;
+      }
+      .choices .symbol,
+      #previewIcon {
+        background: var(--wash);
+        color: var(--blue);
+      }
+      .choices section p {
+        flex: 1;
+        margin-bottom: 28px !important;
+      }
+      .choices button {
+        min-height: 44px;
+      }
+      #setup .setup-bottom {
+        position: sticky;
+        bottom: -24px;
+        background: var(--cl-surface);
+        border-top: 1px solid var(--cl-line);
+        padding: 12px 0;
+        margin: 0;
+        justify-content: flex-end;
+      }
+      @media (max-width: 900px) {
+        .choices {
+          grid-template-columns: 1fr;
+        }
+        #intro {
+          margin: 24px auto;
+        }
+        .choices h2 {
+          margin-top: 8px;
+        }
+        .choices section p {
+          margin-bottom: 16px !important;
+        }
+        .introclock {
+          display: none;
+        }
+      }
+      @media (max-width: 720px) {
+        #setup .setup-bottom {
+          bottom: -14px;
+        }
+      }
+      @media print {
+        #intro {
+          display: none !important;
+        }
+      }
+
+      :is(.projection, .locked) .dense .amount {
+        display: none;
+      }
+      :is(.projection, .locked) .dense .nta {
+        padding-top: 3px;
+        font-size: 19px;
+        line-height: 1.28;
+      }
+      :is(.projection, .locked) .dense .times {
+        margin-top: 4px;
+      }
+      :is(.projection, .locked) .dense .times > div:last-child {
+        font-size: 1.35em;
+      }
+      :is(.projection, .locked) .dense .tools {
+        margin: 4px 0 0;
+      }
+      :is(.projection, .locked) .dense .badge {
+        font-size: 14px;
+      }
+      :is(.projection, .locked) .dense .bar {
+        margin: 5px 0 9px;
+        height: 7px;
+      }
+      :is(.projection, .locked) .dense .bar i {
+        height: 15px;
+      }
+      :is(.projection, .locked) .dense .timer + small {
+        display: none;
+      }
+      :is(.projection, .locked) .dense .course {
+        line-height: 1.15;
+      }
+      :is(.projection, .locked) .dense article {
+        padding: 10px;
+      }
+      :is(.projection, .locked) .dense .phase {
+        line-height: 1.25;
+      }
+      :is(.projection, .locked) .dense .timer {
+        line-height: 1.08;
+      }
+      @media (min-width: 950px) {
+        .projection .dense .times small {
+          display: inline;
+          margin-right: 5px;
+        }
+        .projection .dense .times svg {
+          margin: 0;
+        }
+      }
+      .dense .phase svg {
+        display: none;
+      }
+    </style></head
+  >
+  <body>
+    <header
+      ><div class="brand">
+        <svg
+          class="day"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="48 0 125 40"
+          width="220"
+          height="40"
+          role="img"
+          aria-label="Curricu:lr"
+        >
+          <title>Curricu:lr</title>
+          <path
+            aria-label="Curricu"
+            fill="#00345C"
+            d="M61.48 30.27Q59.09 30.27 57.2 29.04Q55.31 27.81 54.22 25.47Q53.13 23.14 53.13 19.83Q53.13 16.51 54.22 14.16Q55.32 11.82 57.22 10.59Q59.12 9.36 61.48 9.36Q63.02 9.36 64.34 9.84Q65.66 10.33 66.69 11.26Q67.71 12.19 68.37 13.53Q69.02 14.88 69.22 16.6H65.49Q65.37 15.75 65.03 15.1Q64.68 14.46 64.17 14Q63.66 13.54 62.99 13.3Q62.33 13.06 61.55 13.06Q60.15 13.06 59.1 13.85Q58.04 14.65 57.45 16.16Q56.87 17.67 56.87 19.83Q56.87 22.03 57.46 23.53Q58.05 25.04 59.1 25.8Q60.15 26.57 61.54 26.57Q62.32 26.57 62.97 26.33Q63.63 26.09 64.16 25.63Q64.68 25.17 65.03 24.52Q65.37 23.86 65.5 23.03H69.24Q69.09 24.45 68.49 25.75Q67.89 27.05 66.9 28.07Q65.91 29.1 64.55 29.69Q63.19 30.27 61.48 30.27Z M76.48 30.19Q75.08 30.19 74.03 29.5Q72.98 28.81 72.41 27.52Q71.83 26.23 71.83 24.44V14.71H75.45V23.72Q75.45 25.15 76.11 25.95Q76.76 26.76 77.89 26.76Q78.67 26.76 79.26 26.38Q79.85 26.01 80.18 25.29Q80.51 24.57 80.51 23.56V14.71H84.15V30H80.72L80.67 26.19H80.88Q80.35 28.11 79.25 29.15Q78.16 30.19 76.48 30.19Z M87.23 30V14.71H90.73V17.38H90.88Q91.25 15.96 92.13 15.23Q93 14.51 94.14 14.51Q94.42 14.51 94.74 14.54Q95.07 14.58 95.31 14.65V18.31Q95.07 18.21 94.61 18.16Q94.15 18.11 93.74 18.11Q92.92 18.11 92.25 18.51Q91.59 18.91 91.22 19.63Q90.85 20.35 90.85 21.3V30Z M97.48 30V14.71H100.98V17.38H101.13Q101.5 15.96 102.38 15.23Q103.26 14.51 104.39 14.51Q104.67 14.51 104.99 14.54Q105.32 14.58 105.56 14.65V18.31Q105.32 18.21 104.86 18.16Q104.4 18.11 103.99 18.11Q103.17 18.11 102.51 18.51Q101.84 18.91 101.47 19.63Q101.11 20.35 101.11 21.3V30Z M107.66 30V14.71H111.29V30ZM109.47 12.72Q108.65 12.72 108.07 12.1Q107.49 11.49 107.49 10.61Q107.49 9.74 108.07 9.12Q108.65 8.51 109.47 8.51Q110.3 8.51 110.88 9.12Q111.47 9.72 111.47 10.61Q111.47 11.49 110.88 12.1Q110.3 12.72 109.47 12.72Z M120.4 30.3Q118.36 30.3 116.88 29.31Q115.4 28.32 114.6 26.55Q113.8 24.78 113.8 22.43Q113.8 20.05 114.6 18.28Q115.4 16.51 116.88 15.51Q118.36 14.52 120.4 14.52Q121.6 14.52 122.61 14.88Q123.63 15.23 124.41 15.89Q125.2 16.55 125.71 17.49Q126.21 18.43 126.41 19.61L123.04 20.32Q122.93 19.72 122.7 19.25Q122.47 18.78 122.14 18.44Q121.82 18.11 121.39 17.93Q120.96 17.75 120.44 17.75Q119.47 17.75 118.82 18.34Q118.16 18.93 117.83 19.98Q117.49 21.03 117.49 22.41Q117.49 23.77 117.83 24.82Q118.16 25.87 118.82 26.47Q119.47 27.07 120.44 27.07Q120.96 27.07 121.39 26.89Q121.83 26.71 122.17 26.36Q122.51 26.01 122.73 25.52Q122.96 25.02 123.06 24.41L126.43 25.11Q126.24 26.32 125.73 27.27Q125.22 28.22 124.44 28.91Q123.65 29.59 122.63 29.95Q121.61 30.3 120.4 30.3Z M133.57 30.19Q132.17 30.19 131.12 29.5Q130.07 28.81 129.49 27.52Q128.92 26.23 128.92 24.44V14.71H132.54V23.72Q132.54 25.15 133.19 25.95Q133.85 26.76 134.98 26.76Q135.75 26.76 136.35 26.38Q136.94 26.01 137.27 25.29Q137.6 24.57 137.6 23.56V14.71H141.24V30H137.81L137.76 26.19H137.96Q137.43 28.11 136.34 29.15Q135.25 30.19 133.57 30.19Z"
+          />
+          <rect x="146.62" y="17.10" width="1.55" height="5.20" fill="#FFC857" />
+          <circle cx="147.40" cy="15.05" r="2.95" fill="#FFC857" />
+          <circle cx="147.40" cy="24.35" r="2.95" fill="#FFC857" />
+          <path
+            aria-label="lr"
+            fill="#00345C"
+            d="M156.95 9.63V30H153.5V9.63Z M159.89 30V14.71H163.22V17.38H163.36Q163.72 15.96 164.55 15.23Q165.39 14.51 166.47 14.51Q166.73 14.51 167.04 14.54Q167.35 14.58 167.58 14.65V18.31Q167.35 18.21 166.92 18.16Q166.48 18.11 166.09 18.11Q165.31 18.11 164.67 18.51Q164.04 18.91 163.69 19.63Q163.34 20.35 163.34 21.3V30Z"
+          />
+        </svg>
+        <svg
+          class="night"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="48 0 125 40"
+          width="220"
+          height="40"
+          role="img"
+          aria-label="Curricu:lr"
+        >
+          <title>Curricu:lr</title>
+          <path
+            aria-label="Curricu"
+            fill="#FFFFFF"
+            d="M61.48 30.27Q59.09 30.27 57.2 29.04Q55.31 27.81 54.22 25.47Q53.13 23.14 53.13 19.83Q53.13 16.51 54.22 14.16Q55.32 11.82 57.22 10.59Q59.12 9.36 61.48 9.36Q63.02 9.36 64.34 9.84Q65.66 10.33 66.69 11.26Q67.71 12.19 68.37 13.53Q69.02 14.88 69.22 16.6H65.49Q65.37 15.75 65.03 15.1Q64.68 14.46 64.17 14Q63.66 13.54 62.99 13.3Q62.33 13.06 61.55 13.06Q60.15 13.06 59.1 13.85Q58.04 14.65 57.45 16.16Q56.87 17.67 56.87 19.83Q56.87 22.03 57.46 23.53Q58.05 25.04 59.1 25.8Q60.15 26.57 61.54 26.57Q62.32 26.57 62.97 26.33Q63.63 26.09 64.16 25.63Q64.68 25.17 65.03 24.52Q65.37 23.86 65.5 23.03H69.24Q69.09 24.45 68.49 25.75Q67.89 27.05 66.9 28.07Q65.91 29.1 64.55 29.69Q63.19 30.27 61.48 30.27Z M76.48 30.19Q75.08 30.19 74.03 29.5Q72.98 28.81 72.41 27.52Q71.83 26.23 71.83 24.44V14.71H75.45V23.72Q75.45 25.15 76.11 25.95Q76.76 26.76 77.89 26.76Q78.67 26.76 79.26 26.38Q79.85 26.01 80.18 25.29Q80.51 24.57 80.51 23.56V14.71H84.15V30H80.72L80.67 26.19H80.88Q80.35 28.11 79.25 29.15Q78.16 30.19 76.48 30.19Z M87.23 30V14.71H90.73V17.38H90.88Q91.25 15.96 92.13 15.23Q93 14.51 94.14 14.51Q94.42 14.51 94.74 14.54Q95.07 14.58 95.31 14.65V18.31Q95.07 18.21 94.61 18.16Q94.15 18.11 93.74 18.11Q92.92 18.11 92.25 18.51Q91.59 18.91 91.22 19.63Q90.85 20.35 90.85 21.3V30Z M97.48 30V14.71H100.98V17.38H101.13Q101.5 15.96 102.38 15.23Q103.26 14.51 104.39 14.51Q104.67 14.51 104.99 14.54Q105.32 14.58 105.56 14.65V18.31Q105.32 18.21 104.86 18.16Q104.4 18.11 103.99 18.11Q103.17 18.11 102.51 18.51Q101.84 18.91 101.47 19.63Q101.11 20.35 101.11 21.3V30Z M107.66 30V14.71H111.29V30ZM109.47 12.72Q108.65 12.72 108.07 12.1Q107.49 11.49 107.49 10.61Q107.49 9.74 108.07 9.12Q108.65 8.51 109.47 8.51Q110.3 8.51 110.88 9.12Q111.47 9.72 111.47 10.61Q111.47 11.49 110.88 12.1Q110.3 12.72 109.47 12.72Z M120.4 30.3Q118.36 30.3 116.88 29.31Q115.4 28.32 114.6 26.55Q113.8 24.78 113.8 22.43Q113.8 20.05 114.6 18.28Q115.4 16.51 116.88 15.51Q118.36 14.52 120.4 14.52Q121.6 14.52 122.61 14.88Q123.63 15.23 124.41 15.89Q125.2 16.55 125.71 17.49Q126.21 18.43 126.41 19.61L123.04 20.32Q122.93 19.72 122.7 19.25Q122.47 18.78 122.14 18.44Q121.82 18.11 121.39 17.93Q120.96 17.75 120.44 17.75Q119.47 17.75 118.82 18.34Q118.16 18.93 117.83 19.98Q117.49 21.03 117.49 22.41Q117.49 23.77 117.83 24.82Q118.16 25.87 118.82 26.47Q119.47 27.07 120.44 27.07Q120.96 27.07 121.39 26.89Q121.83 26.71 122.17 26.36Q122.51 26.01 122.73 25.52Q122.96 25.02 123.06 24.41L126.43 25.11Q126.24 26.32 125.73 27.27Q125.22 28.22 124.44 28.91Q123.65 29.59 122.63 29.95Q121.61 30.3 120.4 30.3Z M133.57 30.19Q132.17 30.19 131.12 29.5Q130.07 28.81 129.49 27.52Q128.92 26.23 128.92 24.44V14.71H132.54V23.72Q132.54 25.15 133.19 25.95Q133.85 26.76 134.98 26.76Q135.75 26.76 136.35 26.38Q136.94 26.01 137.27 25.29Q137.6 24.57 137.6 23.56V14.71H141.24V30H137.81L137.76 26.19H137.96Q137.43 28.11 136.34 29.15Q135.25 30.19 133.57 30.19Z"
+          />
+          <rect x="146.62" y="17.10" width="1.55" height="5.20" fill="#FFC857" />
+          <circle cx="147.40" cy="15.05" r="2.95" fill="#FFC857" />
+          <circle cx="147.40" cy="24.35" r="2.95" fill="#FFC857" />
+          <path
+            aria-label="lr"
+            fill="#FFFFFF"
+            d="M156.95 9.63V30H153.5V9.63Z M159.89 30V14.71H163.22V17.38H163.36Q163.72 15.96 164.55 15.23Q165.39 14.51 166.47 14.51Q166.73 14.51 167.04 14.54Q167.35 14.58 167.58 14.65V18.31Q167.35 18.21 166.92 18.16Q166.48 18.11 166.09 18.11Q165.31 18.11 164.67 18.51Q164.04 18.91 163.69 19.63Q163.34 20.35 163.34 21.3V30Z"
+          />
+        </svg>
+        <span>Klausuruhr</span></div
+      ><nav id="nav"></nav
+    ></header>
+    <main>
+      <section id="intro"></section>
+      <div id="workbar" class="row"></div>
+      <div id="quick" class="row"></div>
+      <div id="status" role="status" class="sr"></div>
+      <button id="unlock" data-act="lock">Sperre aufheben · L</button>
+      <dialog id="help" aria-label="Hilfe">
+        <div class="row"
+          ><h2 style="margin-right: auto">Klausuruhr · Hilfe</h2><button data-act="close">Schließen</button></div
+        >
+        <h3>Eine Arbeit oder mehrere Kurse</h3>
+        <p
+          >Eine Dauer wählen oder „Einrichten“ öffnen. Vorlagen, Startzeit, Fachsymbol und Zeitzugaben prüfen, dann
+          „Übernehmen“. Erst „Starten“ aktiviert eine geplante Uhrzeit. Eine Uhrzeit in der Vergangenheit gilt für
+          morgen.</p
+        >
+        <h3>Aufsicht</h3>
+        <p
+          >Die Einzelpause hält nur das angegebene Zeitfenster an. Frühabgaben direkt bei der passenden Gruppe
+          erfassen. Beim Einsammeln läuft die Schreibzeit erst nach Freigabe. Unterschiedliche Einsammeltermine
+          erfordern eigene Spuren.</p
+        >
+        <p
+          >„Aufsicht“ dokumentiert Störungen, Zeitausgleich und Rückkehr. Vor dem Öffnen eines Protokolls oder der
+          Aufsicht die Projektion am Gerät unterbrechen, wenn Angaben vertraulich sind. Platznummern können über
+          einen Sitzplan zugeordnet werden. Keine Namen oder Diagnosen eingeben.</p
+        >
+        <h3>Tastatur</h3>
+        <p
+          >F Vollbild · H Einrichten · D oder T Farbmodus · L Sperre · P Protokoll · Leertaste Pause oder
+          Fortsetzung · Esc Dialog schließen</p
+        >
+        <p
+          >Die Sperre verhindert versehentliche Bedienung. Die Uhr läuft weiter. Bei fehlendem Wachhaltestatus die
+          Energieoptionen prüfen. Sitzung und Vorlagen bleiben im Browser. Vor dem Zurücksetzen das Protokoll
+          drucken und auf geteilten Geräten auch die Vorlagen löschen.</p
+        >
+      </dialog>
+
+      <section class="room"
+        ><div><div id="roomTitle"></div><small id="date"></small></div><div id="clock"></div
+        ><div class="row" id="all"></div><button id="back" data-act="project">Bedienung</button></section
+      >
+      <div id="grid"></div><p id="notice"></p>
+    </main>
+    <footer>
+      <span id="privacy">100 % lokal im Browser · Keine Schülerdaten · Datenschutz-Stufe 0</span
+      ><span id="display"></span><button data-act="reset">Sitzung zurücksetzen</button></footer
+    >
+    <dialog id="setup" aria-label="Klausur einrichten"></dialog>
+    <dialog id="paper" aria-label="Aufsichtsprotokoll"
+      ><div class="row"
+        ><button data-act="close">Schließen</button><button class="primary" data-act="print">Drucken</button></div
+      ><label>Aufsichtskürzel (optional)<input maxlength="10" /></label><div id="sheet"></div
+    ></dialog>
+    <script id="core">
+      'use strict';
+      const subjects = {
+        Gestaltungstechnik: '<path d="M4 20 19 5v15H4ZM12 17l4-4v4Z M3 12l8-8 2 2-8 8H3Z"/>',
+        Deutsch: '<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/><path d="M3 7v12a2 2 0 0 0 2 2"/>',
+        Englisch:
+          '<path d="M2 4h20v14H9l-5 4v-4H2Z"/><text x="12" y="14.5" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui" font-size="10" font-weight="700">EN</text>',
+        Französisch:
+          '<path d="M2 4h20v14H9l-5 4v-4H2Z"/><text x="12" y="14.5" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui" font-size="10" font-weight="700">FR</text>',
+        Latein:
+          '<path d="M2 4h20v14H9l-5 4v-4H2Z"/><text x="12" y="14.5" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui" font-size="10" font-weight="700">LA</text>',
+        Spanisch:
+          '<path d="M2 4h20v14H9l-5 4v-4H2Z"/><text x="12" y="14.5" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui" font-size="10" font-weight="700">ES</text>',
+        Italienisch:
+          '<path d="M2 4h20v14H9l-5 4v-4H2Z"/><text x="12" y="14.5" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui" font-size="10" font-weight="700">IT</text>',
+        Niederländisch:
+          '<path d="M2 4h20v14H9l-5 4v-4H2Z"/><text x="12" y="14.5" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui" font-size="10" font-weight="700">NL</text>',
+        Chinesisch: '<path d="M12 3v18M5 7h14M7 17h10"/><path d="M8 4l8 6M16 4l-8 6M8 14l8 6"/>',
+        Japanisch: '<circle cx="12" cy="12" r="8"/><path d="M8 9h8M8 15h8M12 6v12"/>',
+        Türkisch:
+          '<path d="M2 4h20v14H9l-5 4v-4H2Z"/><text x="12" y="14.5" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui" font-size="10" font-weight="700">TR</text>',
+        Mathematik: '<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 13h3M14 12v4M8 17l3-3M11 17l-3-3"/>',
+        Physik:
+          '<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><path d="M12 3v2"/>',
+        Chemie: '<path d="M9 3h6M10 3v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3"/><path d="M7 16h10M9 13h6"/>',
+        Biologie:
+          '<path d="M19 4C8 4 4 9 5 15c1 5 8 6 11 2 3-4 0-9 3-13z"/><path d="M5 20c3-5 6-7 11-10"/><path d="M9 14l-1-4M12 12l4 1"/>',
+        Informatik:
+          '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M8 9l2 2-2 2M13 13h3"/>',
+        Technik:
+          '<path d="M14 4a5 5 0 0 0-6 6L4 14l6 6 4-4a5 5 0 0 0 6-6l-3 3-4-4z"/><circle cx="7" cy="17" r="1"/>',
+        Erdkunde:
+          '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18M5 7h14M5 17h14"/>',
+        Geschichte: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2M5 5l2 2M4 12H2"/>',
+        Politik: '<path d="M3 9h18L12 4 3 9zM5 11v7M9 11v7M15 11v7M19 11v7M3 20h18"/><path d="M2 22h20"/>',
+        Wirtschaft: '<path d="M4 20V9l4 2V7l4 2V4l8 4v12z"/><path d="M8 14v2M12 13v3M16 12v4M3 20h18"/>',
+        Pädagogik:
+          '<circle cx="12" cy="7" r="3"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/><path d="M12 10v4M6 15v-2h12v2M9 20h6"/>',
+        Philosophie:
+          '<path d="M8 8a4 4 0 1 1 6 3.5c-1.5.8-2 1.5-2 3"/><circle cx="12" cy="19" r=".8"/><path d="M4 4l2 2M20 4l-2 2"/>',
+        'Praktische Philosophie':
+          '<path d="M12 20 3 11a5 5 0 0 1 9-5 5 5 0 0 1 9 5Z"/><path d="M5 11h4l2-3 2 6 2-3h4"/>',
+        'Evangelische Religionslehre': '<path d="M12 2v14M7 7h10M2 14l10 6 10-6v4l-10 5-10-5Z"/>',
+        'Katholische Religionslehre': '<path d="M12 3v18M7 8h10"/><path d="M5 20h14M6 6l12 12"/>',
+        'Islamischer Religionsunterricht':
+          '<path d="M13 3a9 9 0 1 0 8 13 8 8 0 0 1-8-13z"/><path d="M17 5l.8 1.5 1.7.2-1.2 1.2.3 1.7L17 8.8l-1.6.8.3-1.7-1.2-1.2 1.7-.2z"/>',
+        'Jüdische Religionslehre': '<path d="M12 3l7 12H5zM12 21l7-12H5z"/>',
+        Musik: '<path d="M10 18V5l10-2v13"/><circle cx="7" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+        Kunst:
+          '<path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-4c-1-1 0-2 2-2h1a3 3 0 0 0 3-3 9 9 0 0 0-8-9z"/><circle cx="7" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="16" cy="8" r="1"/>',
+        Sport: '<circle cx="12" cy="12" r="9"/><path d="M7 5l5 4 5-2M4 14l6-1 3 7M20 12l-5-3-2-6"/>',
+        Ernährungslehre:
+          '<path d="M12 21c-5-3-8-7-7-12 4 0 7 2 8 5 1-4 3-6 7-7 1 6-2 11-8 14z"/><path d="M12 20c0-5-2-8-5-10"/>',
+        Hauswirtschaft: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M9 20v-6h6v6M7 11h2M15 11h2"/>',
+        'Technik und Design': '<path d="M4 19l10-10 4 4L8 23H4zM13 10l3-3 4 4-3 3M5 6h5M7.5 3.5v5"/>',
+        'Wirtschaft und Arbeitswelt': '<path d="M4 20V9l4 2V7l4 2V4l8 4v12z"/><path d="M8 14v2M12 13v3M16 12v4"/>',
+        Naturwissenschaften:
+          '<path d="M9 3h6M10 3v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3"/><path d="M7 16h10"/>',
+        Gesellschaftslehre:
+          '<circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 20v-3a5 5 0 0 1 10 0v3M12 20v-3a5 5 0 0 1 10 0v3"/>',
+        Sozialwissenschaften:
+          '<circle cx="12" cy="7" r="3"/><path d="M5 20a7 7 0 0 1 14 0M3 8a3 3 0 0 1 4-3M21 8a3 3 0 0 0-4-3"/>',
+        Recht: '<path d="M12 4v16M5 7h14M7 7l-4 7h8zM17 7l-4 7h8zM8 20h8"/>',
+        Literatur: '<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/><path d="M12 4v16"/>',
+        'Darstellen und Gestalten':
+          '<path d="M4 18l3-7 4 3 4-9 5 13z"/><path d="M3 21h18"/><circle cx="16" cy="8" r="1"/>',
+        'Spanisch (fortgeführt)': '<path d="M4 5h16v13H9l-5 3z"/><path d="M8 9h8M8 13h5"/><path d="M15 3h4"/>',
+        'Englisch (beruflich)': '<path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h5"/><path d="M16 3l2 2-2 2"/>',
+        'Evangelische Religion': '<path d="M12 3v18M7 8h10"/><path d="M4 20h16"/>',
+        'Katholische Religion':
+          '<path d="M3 21h18M5 21V10l7-5 7 5v11M12 2v3M10 3h4M10 21v-6a2 2 0 0 1 4 0v6M12 9v3m-1.5-2h3"/>',
+        'Islamische Religionslehre':
+          '<path d="M13 3a9 9 0 1 0 0 18 7 7 0 0 1 0-18z"/><path d="M17 5l.8 1.5 1.7.2-1.2 1.2.3 1.7L17 8.8l-1.6.8.3-1.7-1.2-1.2 1.7-.2z"/>',
+        'Französisch (Wahlpflicht)':
+          '<path d="M2 3h20v15l-10 4-10-4Z"/><text x="12" y="14.5" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui" font-size="10" font-weight="700">FR</text>',
+        'Türkisch (Wahlpflicht)':
+          '<path d="M2 3h20v15l-10 4-10-4Z"/><text x="12" y="14.5" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui" font-size="10" font-weight="700">TR</text>',
+        'Arbeitslehre (Wahlpflicht)':
+          '<path d="M4 19l10-10 4 4L8 23H4zM13 10l3-3 4 4-3 3"/><path d="M5 6h5M7.5 3.5v5"/>',
+        'Naturwissenschaften (Wahlpflicht)':
+          '<path d="M7 3h8l-1 4H8zM9 7l-4 9a3 3 0 0 0 3 5h9a3 3 0 0 0 2-5l-5-9M7 14h10"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="17" r="1"/>',
+        'Darstellen und Gestalten (Wahlpflicht)':
+          '<path d="M3 4q9 4 18 0v8q-1 7-9 10-8-3-9-10ZM7 11q1-2 3 0m4 0q1-2 3 0m-9 4q4 5 8 0"/>',
+        Psychologie:
+          '<path d="M12 3a8 8 0 0 0-4 15v3h8v-3a8 8 0 0 0-4-15z"/><path d="M9 9a2 2 0 1 1 3 1.7c-1 .6-1 1-1 2.3M11 16h2"/>',
+      };
+
+      function detectSubject(title) {
+        if (!title) return '';
+        const text = String(title).toLocaleLowerCase('de');
+        const exact = Object.keys(subjects)
+          .sort((a, b) => b.length - a.length)
+          .find((key) => text.includes(key.toLocaleLowerCase('de')));
+        if (exact) return exact;
+        const aliases = [
+          ['Islamische Religionslehre', ['islam']],
+          ['Evangelische Religion', ['evangel']],
+          ['Katholische Religion', ['kathol']],
+          ['Französisch (Wahlpflicht)', ['französisch (wahlpflicht)', 'franzoesisch (wahlpflicht)']],
+          ['Türkisch (Wahlpflicht)', ['türkisch (wahlpflicht)', 'tuerkisch (wahlpflicht)']],
+          ['Arbeitslehre (Wahlpflicht)', ['arbeitslehre']],
+          ['Naturwissenschaften (Wahlpflicht)', ['naturwissenschaft']],
+          ['Darstellen und Gestalten (Wahlpflicht)', ['darstellen und gestalten']],
+          ['Psychologie', ['psychologie']],
+          ['Jüdische Religionslehre', ['jüdisch', 'juedisch']],
+          ['Katholische Religionslehre', ['kathol']],
+          ['Evangelische Religionslehre', ['evangel', 'religion', 'religionslehre']],
+          ['Praktische Philosophie', ['praktische philosophie']],
+          ['Technik und Design', ['technik und design']],
+          ['Wirtschaft und Arbeitswelt', ['wirtschaft und arbeitswelt']],
+          ['Gesellschaftslehre', ['gesellschaftslehre']],
+          ['Darstellen und Gestalten', ['darstellen und gestalten']],
+          ['Ernährungslehre', ['ernährung', 'ernaehrung']],
+          ['Hauswirtschaft', ['hauswirtschaft']],
+          ['Naturwissenschaften', ['naturwissenschaft']],
+          ['Sozialwissenschaften', ['sozialwissenschaft', 'sowi']],
+          ['Pädagogik', ['pädagogik', 'paedagogik', 'erziehungswissenschaft']],
+          ['Philosophie', ['philosophie']],
+          ['Informatik', ['informatik']],
+          ['Mathematik', ['mathematik']],
+          ['Physik', ['physik']],
+          ['Chemie', ['chemie']],
+          ['Biologie', ['biologie']],
+          ['Erdkunde', ['erdkunde', 'geographie']],
+          ['Geschichte', ['geschichte']],
+          ['Politik', ['politik']],
+          ['Wirtschaft', ['wirtschaft']],
+          ['Recht', ['recht']],
+          ['Literatur', ['literatur']],
+          ['Musik', ['musik']],
+          ['Kunst', ['kunst']],
+          ['Sport', ['sport']],
+          ['Technik', ['technik']],
+          ['Spanisch (fortgeführt)', ['spanisch']],
+          ['Französisch', ['französisch', 'franzoesisch']],
+          ['Englisch (beruflich)', ['englisch']],
+          ['Latein', ['latein']],
+          ['Italienisch', ['italienisch']],
+          ['Niederländisch', ['niederländisch', 'niederlaendisch']],
+          ['Chinesisch', ['chinesisch']],
+          ['Japanisch', ['japanisch']],
+          ['Türkisch', ['türkisch', 'tuerkisch']],
+          ['Deutsch', ['deutsch']],
+          ['Technik und Design', ['technik']],
+          ['Gesellschaftslehre', ['gesellschaft']],
+        ];
+        for (const [key, terms] of aliases)
+          if (subjects[key] && terms.some((term) => text.includes(term))) return key;
+        return '';
+      }
+      const presets = [
+        {
+          group: 'Abitur',
+          title: 'Abitur · LK',
+          totalDurationMinutes: 300,
+          readingMinutes: 0,
+          phase1: null,
+          allowedAids: ['Ohne Hilfsmittel'],
+        },
+        {
+          group: 'Abitur',
+          title: 'Abitur · GK',
+          totalDurationMinutes: 255,
+          readingMinutes: 0,
+          phase1: null,
+          allowedAids: ['Ohne Hilfsmittel'],
+        },
+        {
+          group: 'Abitur Mathematik',
+          title: 'Abitur Mathematik · LK',
+          totalDurationMinutes: 300,
+          readingMinutes: 0,
+          phase1: { name: 'Teil A ohne TR', mode: 'max_window', durationMinutes: 110, autoTransition: false },
+          allowedAids: ['Formelsammlung', 'GTR / CAS / WTR'],
+        },
+        {
+          group: 'Abitur Mathematik',
+          title: 'Abitur Mathematik · GK',
+          totalDurationMinutes: 255,
+          readingMinutes: 0,
+          phase1: { name: 'Teil A ohne TR', mode: 'max_window', durationMinutes: 100, autoTransition: false },
+          allowedAids: ['Formelsammlung', 'GTR / CAS / WTR'],
+        },
+        {
+          group: 'Abitur moderne Fremdsprachen',
+          title: 'Fremdsprache · GK 270 · ungeprüft',
+          totalDurationMinutes: 270,
+          readingMinutes: 0,
+          phase1: { name: 'Hörverstehen', mode: 'hard_collect', durationMinutes: 30, autoTransition: false },
+          allowedAids: ['Wörterbuch'],
+        },
+        {
+          group: 'Abitur moderne Fremdsprachen',
+          title: 'Moderne Fremdsprache · LK · Hörverstehen',
+          totalDurationMinutes: 300,
+          readingMinutes: 0,
+          phase1: { name: 'Hörverstehen', mode: 'hard_collect', durationMinutes: 30, autoTransition: false },
+          allowedAids: ['Wörterbuch'],
+        },
+        {
+          group: 'Berufliches Gymnasium',
+          title: 'Englisch GK · 60 Min. Mediation + 195 Min.',
+          totalDurationMinutes: 285,
+          readingMinutes: 0,
+          mediationMinutes: 60,
+          phase1: { name: 'Hörverstehen', mode: 'hard_collect', durationMinutes: 30, autoTransition: false },
+          allowedAids: ['Wörterbuch'],
+        },
+        {
+          group: 'Berufliches Gymnasium',
+          title: 'Englisch LK · 60 Min. Mediation + 225 Min.',
+          totalDurationMinutes: 315,
+          readingMinutes: 0,
+          mediationMinutes: 60,
+          phase1: { name: 'Hörverstehen', mode: 'hard_collect', durationMinutes: 30, autoTransition: false },
+          allowedAids: ['Wörterbuch'],
+        },
+        {
+          group: 'ZKE EF',
+          title: 'ZKE EF · Mathematik',
+          totalDurationMinutes: 100,
+          readingMinutes: 0,
+          phase1: { name: 'Teil A ohne TR', mode: 'max_window', durationMinutes: 25, autoTransition: false },
+          allowedAids: ['Formelsammlung', 'GTR / CAS / WTR'],
+        },
+        {
+          group: 'EF / Q1 / Q2 Fremdsprachen',
+          title: 'EF · Fremdsprache · Hörverstehen',
+          totalDurationMinutes: 90,
+          readingMinutes: 0,
+          phase1: { name: 'Hörverstehen', mode: 'hard_collect', durationMinutes: 10, autoTransition: false },
+          allowedAids: ['Wörterbuch'],
+        },
+        {
+          group: 'EF / Q1 / Q2 Fremdsprachen',
+          title: 'Q1 · Fremdsprache · Hörverstehen',
+          totalDurationMinutes: 135,
+          readingMinutes: 0,
+          phase1: { name: 'Hörverstehen', mode: 'hard_collect', durationMinutes: 20, autoTransition: false },
+          allowedAids: ['Wörterbuch'],
+        },
+        {
+          group: 'EF / Q1 / Q2 Fremdsprachen',
+          title: 'Q2 · Fremdsprache · Hörverstehen',
+          totalDurationMinutes: 180,
+          readingMinutes: 0,
+          phase1: { name: 'Hörverstehen', mode: 'hard_collect', durationMinutes: 30, autoTransition: false },
+          allowedAids: ['Wörterbuch'],
+        },
+        {
+          group: 'Q1 / Q2 Mathematik',
+          title: 'Q1 · Mathematik',
+          totalDurationMinutes: 135,
+          readingMinutes: 0,
+          phase1: { name: 'Teil A ohne TR', mode: 'max_window', durationMinutes: 45, autoTransition: false },
+          allowedAids: ['Formelsammlung', 'GTR / CAS / WTR'],
+        },
+        {
+          group: 'Q1 / Q2 Mathematik',
+          title: 'Q2 · Mathematik',
+          totalDurationMinutes: 180,
+          readingMinutes: 0,
+          phase1: { name: 'Teil A ohne TR', mode: 'max_window', durationMinutes: 45, autoTransition: false },
+          allowedAids: ['Formelsammlung', 'GTR / CAS / WTR'],
+        },
+        {
+          group: 'Q1 / Q2 Mathematik',
+          title: 'Q2 · Mathematik · verlängerte Arbeitszeit',
+          totalDurationMinutes: 225,
+          readingMinutes: 0,
+          phase1: { name: 'Teil A ohne TR', mode: 'max_window', durationMinutes: 45, autoTransition: false },
+          allowedAids: ['Formelsammlung', 'GTR / CAS / WTR'],
+        },
+        {
+          group: 'ZP10',
+          title: 'ZP10 · Deutsch 120 · ungeprüft',
+          totalDurationMinutes: 120,
+          readingMinutes: 0,
+          scheduled: '09:00',
+          phase1: { name: 'Teil 1', mode: 'max_window', durationMinutes: 30, autoTransition: false },
+          allowedAids: ['Wörterbuch'],
+        },
+        {
+          group: 'ZP10',
+          title: 'ZP10 · MSA/GYM · Mathematik',
+          totalDurationMinutes: 120,
+          readingMinutes: 0,
+          scheduled: '09:00',
+          phase1: {
+            name: 'Ohne TR / Formelsammlung',
+            mode: 'max_window',
+            durationMinutes: 30,
+            autoTransition: false,
+          },
+          allowedAids: ['Formelsammlung', 'GTR / CAS / WTR'],
+        },
+        {
+          group: 'ZP10',
+          title: 'ZP10 · MSA/GYM · Englisch',
+          totalDurationMinutes: 120,
+          readingMinutes: 0,
+          scheduled: '09:00',
+          phase1: { name: 'Hörverstehen', mode: 'hard_collect', durationMinutes: 20, autoTransition: false },
+          allowedAids: ['Wörterbuch'],
+        },
+        ...[45, 60, 90].map((minutes) => ({
+          group: 'Sek I Klassenarbeit',
+          title: `Klassenarbeit · ${minutes} Min.`,
+          totalDurationMinutes: minutes,
+          readingMinutes: 0,
+          phase1: null,
+          allowedAids: ['Ohne Hilfsmittel'],
+        })),
+        ...[
+          [45, 10],
+          [60, 15],
+          [90, 20],
+        ].map(([minutes, hv]) => ({
+          group: 'Sek I Klassenarbeit',
+          title: `Klassenarbeit · ${minutes} Min. · Hörverstehen`,
+          totalDurationMinutes: minutes,
+          readingMinutes: 0,
+          phase1: { name: 'Hörverstehen', mode: 'hard_collect', durationMinutes: hv, autoTransition: false },
+          allowedAids: ['Wörterbuch'],
+        })),
+        {
+          group: 'Mündliche Prüfung',
+          title: 'Mündliche Prüfung · Vorbereitung',
+          totalDurationMinutes: 30,
+          readingMinutes: 0,
+          phase1: null,
+          allowedAids: ['Wörterbuch'],
+        },
+        {
+          group: 'Eigene Vorlage',
+          title: 'Benutzerdefiniert',
+          totalDurationMinutes: 60,
+          readingMinutes: 0,
+          phase1: null,
+          allowedAids: ['Ohne Hilfsmittel'],
+        },
+        // IDs 0–25 bleiben für gespeicherte Räume erhalten. Zeiten vor Einsatz prüfen.
+        ...[
+          ['EF', 'EF · Klausur', 90],
+          ['EF', 'EF · Fremdsprache neu einsetzend', 45],
+          ['EF', 'EF · Fremdsprache neu einsetzend', 90],
+          ['Übergangsregelung', 'Q1 / Q2.1 · GK', 135],
+          ['Übergangsregelung', 'Q1 / Q2.1 · LK', 135],
+          ['Übergangsregelung', 'Q1 / Q2.1 · LK', 180],
+          ['APO-GOSt 2027 · ungeprüft', 'Q1 · GK', 90],
+          ['APO-GOSt 2027 · ungeprüft', 'Q1 · LK', 90],
+          ['APO-GOSt 2027 · ungeprüft', 'Q1 · LK', 135],
+          ['APO-GOSt 2027 · ungeprüft', 'Q2.1 · GK', 135],
+          ['APO-GOSt 2027 · ungeprüft', 'Q2.1 · LK', 180],
+          ['Abitur', 'Deutsch · GK', 255],
+          ['Abitur', 'Deutsch · LK', 315],
+          ['Abitur', 'Recht · GK', 240],
+          ['Abitur', 'Recht · LK', 300],
+          ['APO-BK Anlage D', 'Kunst Art I · GK · +30 Min. Auswahl', 270, 30],
+          ['APO-BK Anlage D', 'Kunst Art I · LK · +30 Min. Auswahl', 330, 30],
+          ['APO-BK Anlage D', 'Gestaltungstechnik · GK · +30 Min. Rüstzeit', 285, 30],
+          ['APO-BK Anlage D', 'Gestaltungstechnik · LK · +30 Min. Rüstzeit', 330, 30],
+          ['Mündliche Prüfung', 'Abitur · Prüfung', 20],
+          ['Mündliche Prüfung', '5. Fach · Rüstzeit', 20],
+          ['Mündliche Prüfung', 'ZP10 · Abweichungsprüfung · Vorbereitung', 10],
+        ].map(([group, title, totalDurationMinutes, readingMinutes = 0]) => ({
+          group,
+          title,
+          totalDurationMinutes,
+          readingMinutes,
+          phase1: null,
+          allowedAids: [],
+        })),
+        ...[
+          [255, 0],
+          [255, 30],
+          [270, 30],
+          [300, 30],
+        ].map(([totalDurationMinutes, afterMinutes]) => ({
+          group: 'Abitur moderne Fremdsprachen · ungeprüft',
+          title:
+            'Fremdsprache · ' +
+            (totalDurationMinutes === 300 ? 'LK ' : 'GK ') +
+            totalDurationMinutes +
+            (afterMinutes ? ' · +30 Min. Auswahl' : ' · ungeprüft'),
+          totalDurationMinutes,
+          afterMinutes,
+          readingMinutes: 0,
+          allowedAids: ['Wörterbuch'],
+          phase1: { name: 'Hörverstehen', mode: 'hard_collect', durationMinutes: 30, autoTransition: false },
+        })),
+        // Bonuszeit zählt zur Gesamtdauer, zusätzliche Auswahlzeit erst ab Teil 2.
+        ...[
+          ['EESA', 'Deutsch', 125, true],
+          ['EESA', 'Mathematik', 90, false],
+          ['EESA', 'Englisch', 90, false],
+          ['MSA/GYM', 'Deutsch', 150, true],
+          ['MSA/GYM', 'Mathematik', 120, false],
+          ['MSA/GYM', 'Englisch', 120, true],
+        ]
+          .flatMap(([level, subject, base, selection]) =>
+            (selection ? [0, 10] : [0]).flatMap((afterMinutes) =>
+              [0, 10].map((bonus) => {
+                const listening = subject === 'Englisch';
+                return {
+                  group: 'ZP10 · ' + level + ' · ungeprüft',
+                  title:
+                    'ZP10 · ' +
+                    level +
+                    ' · ' +
+                    subject +
+                    (afterMinutes ? ' +10 Auswahl' : '') +
+                    (bonus ? ' +10 Bonus' : ''),
+                  totalDurationMinutes: base + bonus,
+                  readingMinutes: 0,
+                  afterMinutes,
+                  scheduled: '09:00',
+                  allowedAids: subject === 'Mathematik' ? ['Formelsammlung', 'GTR / CAS / WTR'] : ['Wörterbuch'],
+                  phase1: {
+                    name: listening
+                      ? 'Hörverstehen'
+                      : subject === 'Deutsch'
+                        ? 'Teil 1'
+                        : 'Ohne TR / Formelsammlung',
+                    mode: listening ? 'hard_collect' : 'max_window',
+                    durationMinutes: listening ? 20 : 30,
+                    autoTransition: false,
+                  },
+                };
+              }),
+            ),
+          )
+          .filter((p) => !['ZP10 · MSA/GYM · Mathematik', 'ZP10 · MSA/GYM · Englisch'].includes(p.title)),
+      ];
+      const ExamEngine = (() => {
+        const minute = 60000;
+        const init = () => ({
+          status: 'idle',
+          startedAtMs: null,
+          pausedAtMs: null,
+          accumulatedPauseMs: 0,
+          collectionStartedAtMs: null,
+          accumulatedCollectionPauseMs: 0,
+          extraMinutesAdded: 0,
+          earlyHandIns: [],
+          auditLog: [],
+          interruptions: [],
+          ntaPauses: [],
+        });
+
+        function times(track, now) {
+          const runtime = track.runtime;
+          const origin = runtime.startedAtMs ?? now;
+
+          const readEnd = origin + (track.readingMinutes || 0) * minute;
+          const endPause = runtime.accumulatedPauseMs + runtime.accumulatedCollectionPauseMs;
+          const activePause = runtime.pausedAtMs == null ? 0 : Math.max(0, now - runtime.pausedAtMs);
+          const collectionPause =
+            runtime.collectionStartedAtMs == null ? 0 : Math.max(0, now - runtime.collectionStartedAtMs);
+          const deadline =
+            readEnd +
+            (track.phase1?.durationMinutes || 0) * minute +
+            (runtime.phase1PauseMs ?? runtime.accumulatedPauseMs);
+          const planned = ((track.totalDurationMinutes || 0) + (track.afterMinutes || 0)) * minute;
+          const end =
+            readEnd + planned + runtime.extraMinutesAdded * minute + endPause + collectionPause + activePause;
+          return { origin, readEnd, deadline, planned, end };
+        }
+
+        function interruptions(runtime, now) {
+          return [
+            ...(runtime.interruptions || []),
+            ...[runtime.pausedAtMs, runtime.collectionStartedAtMs]
+              .filter((start) => start != null)
+              .map((start) => [start, now]),
+          ];
+        }
+
+        function merged(intervals) {
+          const result = [];
+          for (const [start, stop] of intervals.slice().sort((a, b) => a[0] - b[0])) {
+            const previous = result.at(-1);
+            if (previous && start <= previous[1]) previous[1] = Math.max(previous[1], stop);
+            else result.push([start, stop]);
+          }
+          return result;
+        }
+
+        function durationOf(intervals) {
+          return merged(intervals).reduce((sum, [start, end]) => sum + Math.max(0, end - start), 0);
+        }
+
+        function shiftedDeadline(start, duration, pauses) {
+          let end = start + duration;
+          for (const [from, to] of merged(pauses)) {
+            if (from >= end) break;
+            end += Math.max(0, to - Math.max(start, from));
+          }
+          return end;
+        }
+
+        function individualPauses(runtime, index, now) {
+          const pause = runtime.ntaPauses?.[index];
+          return [...(pause?.intervals || []), ...(pause?.started == null ? [] : [[pause.started, now]])];
+        }
+
+        function step(track, now, action = 'tick', value) {
+          const runtime = {
+            ...track.runtime,
+            auditLog: [...track.runtime.auditLog],
+            earlyHandIns: [...track.runtime.earlyHandIns],
+          };
+          runtime.interruptions = [...(runtime.interruptions || [])];
+          runtime.ntaPauses = [...(runtime.ntaPauses || [])];
+          const next = { ...track, runtime };
+          function log(timestampMs, text) {
+            runtime.auditLog.push({ timestampMs, text });
+          }
+
+          if (action === 'start' && runtime.status === 'idle') {
+            runtime.startedAtMs = value > 0 ? value : now;
+            runtime.status = 'reading';
+          }
+          function advance() {
+            const t = times(next, now);
+            if (runtime.status === 'reading' && now >= t.origin && !runtime.startLogged) {
+              runtime.startLogged = true;
+              log(t.origin, track.readingMinutes ? 'Klausur gestartet · Auswahlzeit' : 'Klausur gestartet');
+            }
+            if (runtime.status === 'reading' && now >= t.readEnd + runtime.accumulatedPauseMs) {
+              runtime.readingPauseMs = runtime.accumulatedPauseMs;
+              runtime.status = track.phase1 ? 'phase1' : 'phase2';
+              if (!track.phase1) runtime.phase2StartedAtMs = t.readEnd + runtime.readingPauseMs;
+              log(
+                t.readEnd + runtime.readingPauseMs,
+                track.phase1 ? 'Teil 1 · ' + track.phase1.name : 'Bearbeitung begonnen',
+              );
+            }
+            if (runtime.status === 'phase1' && now >= t.deadline) {
+              runtime.phase1PauseMs = runtime.accumulatedPauseMs;
+              if (track.phase1.mode === 'hard_collect') {
+                log(t.deadline, 'Teil 1 beendet');
+                if (track.phase1.autoTransition === false) {
+                  runtime.status = 'collecting';
+                  runtime.collectionStartedAtMs = t.deadline;
+                  log(t.deadline, 'Einsammeln begonnen');
+                } else {
+                  runtime.status = 'phase2';
+                  runtime.phase2StartedAtMs = t.deadline;
+                  log(t.deadline, 'Teil 2 freigegeben');
+                }
+              } else {
+                runtime.status = 'phase2';
+                runtime.phase2StartedAtMs = t.deadline;
+                log(t.deadline, 'Zeitfenster für Teil 1 beendet');
+              }
+            }
+            const { mediationDeadline, afterDeadline } = view(next, now);
+            if (mediationDeadline != null && now >= mediationDeadline && !runtime.mediationLogged) {
+              runtime.mediationLogged = true;
+              log(mediationDeadline, 'Mediation beendet');
+            }
+            if (afterDeadline != null && now >= afterDeadline && !runtime.afterLogged) {
+              runtime.afterLogged = true;
+              log(afterDeadline, 'Auswahlzeit in Teil 2 beendet');
+            }
+            if (runtime.status === 'phase2' && now >= t.end) {
+              runtime.status = 'finished';
+              log(t.end, 'Reguläre Klausurzeit beendet');
+            }
+            if (runtime.status === 'finished') {
+              const reported = new Set(runtime.finishedNtaIndices || []);
+              const boundaries = view(next, now)
+                .nta.map((item, index) => ({ ...item, index }))
+                .sort((left, right) => left.end - right.end);
+              for (const item of boundaries) {
+                if (now >= item.end && !reported.has(item.index)) {
+                  reported.add(item.index);
+                  log(
+                    item.end,
+                    'Nachteilsausgleich beendet: ' + (track.ntaList[item.index].label || item.index + 1),
+                  );
+                }
+              }
+              runtime.finishedNtaIndices = [...reported];
+            }
+          }
+
+          advance();
+          if (
+            action === 'pause' &&
+            ['reading', 'phase1', 'phase2'].includes(runtime.status) &&
+            now >= runtime.startedAtMs
+          ) {
+            runtime.statusBeforePause = runtime.status;
+            runtime.status = 'paused';
+            runtime.pausedAtMs = now;
+            log(now, 'Klausur pausiert');
+          } else if (action === 'resume' && runtime.status === 'paused') {
+            runtime.interruptions.push([runtime.pausedAtMs, now]);
+            runtime.accumulatedPauseMs += Math.max(0, now - runtime.pausedAtMs);
+            runtime.status = runtime.statusBeforePause;
+            runtime.pausedAtMs = null;
+            log(
+              now,
+              'Klausur fortgesetzt (' +
+                formatMinutes((now - runtime.interruptions.at(-1)[0]) / minute) +
+                ' Min. Pause)',
+            );
+          } else if (action === 'release' && runtime.status === 'collecting') {
+            runtime.interruptions.push([runtime.collectionStartedAtMs, now]);
+            runtime.phase2StartedAtMs = now;
+            runtime.accumulatedCollectionPauseMs += Math.max(0, now - runtime.collectionStartedAtMs);
+            runtime.collectionStartedAtMs = null;
+            runtime.status = 'phase2';
+            log(
+              now,
+              'Teil 2 freigegeben (' +
+                formatMinutes((now - runtime.interruptions.at(-1)[0]) / minute) +
+                ' Min. Einsammeln)',
+            );
+          } else if (action === 'extend' && runtime.status !== 'idle' && Number.isFinite(value) && value > 0) {
+            runtime.extraMinutesAdded += value;
+            if (runtime.status === 'finished' && now < times(next, now).end) runtime.status = 'phase2';
+            log(now, 'Klausurzeit um ' + value + ' Min. verlängert');
+          } else if (['ntaPause', 'ntaResume'].includes(action) && track.ntaList?.[value]) {
+            const current = view(next, now);
+            const group = current.nta[value];
+            const label = track.ntaList[value].label;
+            const pause = runtime.ntaPauses[value] || { started: null, intervals: [] };
+            if (action === 'ntaPause' && group.canPause) {
+              runtime.ntaPauses[value] = { ...pause, started: now };
+              log(now, label + ' · Erholungspause begonnen');
+            } else if (action === 'ntaResume' && pause.started != null) {
+              runtime.ntaPauses[value] = { started: null, intervals: [...pause.intervals, [pause.started, now]] };
+              log(
+                now,
+                label + ' · Erholungspause beendet (' + formatMinutes((now - pause.started) / minute) + ' Min.)',
+              );
+            }
+          } else if (action === 'handin' && track.phase1?.mode === 'max_window') {
+            const current = view(next, now);
+            const group = current.nta[value];
+            const regular = value == null;
+            if (regular ? runtime.status === 'phase1' : group?.canHandIn) {
+              const t = times(next, now);
+              const phaseStart = t.readEnd + (runtime.readingPauseMs || 0);
+              const pauses = merged([
+                ...interruptions(runtime, now),
+                ...(regular ? [] : individualPauses(runtime, value, now)),
+              ]);
+              const idleMs = pauses.reduce(
+                (sum, [from, to]) => sum + Math.max(0, to - Math.max(phaseStart, from)),
+                0,
+              );
+              const handIn = {
+                index: runtime.earlyHandIns.length + 1,
+                timestampMs: now,
+                elapsedPhase1Min: Math.max(0, now - phaseStart - idleMs) / minute,
+                remainingPhase2Min: (regular ? current.remaining : group.remaining) / minute,
+                ...(regular ? {} : { ntaIndex: value }),
+              };
+              runtime.earlyHandIns.push(handIn);
+              const label = regular ? '' : ' · ' + track.ntaList[value].label;
+              log(
+                now,
+                'Abgabe #' +
+                  handIn.index +
+                  label +
+                  ' · verbleibend für Teil B: ' +
+                  formatMinutes(handIn.remainingPhase2Min) +
+                  ' Min.',
+              );
+            }
+          }
+          advance();
+          return next;
+        }
+
+        function formatMinutes(minutes) {
+          return minutes.toLocaleString('de-DE', { maximumFractionDigits: 2 });
+        }
+
+        function view(track, now) {
+          const runtime = track.runtime;
+          const t = times(track, now);
+          const activePause = runtime.pausedAtMs == null ? 0 : Math.max(0, now - runtime.pausedAtMs);
+          const phase = runtime.status === 'paused' ? runtime.statusBeforePause : runtime.status;
+          const start = t.origin;
+          const deadline = track.phase1
+            ? t.deadline + (phase === 'reading' || phase === 'phase1' ? activePause : 0)
+            : null;
+          const remaining = Math.max(0, t.end - Math.max(now, start));
+          let phaseRemaining = remaining;
+          if (phase === 'idle' && track.readingMinutes > 0) {
+            phaseRemaining = track.readingMinutes * minute;
+          } else if (phase === 'idle' && track.phase1?.mode === 'hard_collect') {
+            phaseRemaining = Math.max(0, deadline - start);
+          } else if (phase === 'reading' && now >= start) {
+            phaseRemaining = Math.max(0, t.readEnd + runtime.accumulatedPauseMs + activePause - now);
+          } else if (phase === 'reading' && now < start) {
+            phaseRemaining = start - now;
+          } else if (phase === 'phase1' && track.phase1?.mode === 'hard_collect') {
+            phaseRemaining = Math.max(0, deadline - now);
+          } else if (phase === 'collecting') {
+            phaseRemaining = 0;
+          }
+          const duration = t.planned + track.readingMinutes * minute + runtime.extraMinutesAdded * minute;
+          const progress = duration > 0 ? Math.min(1, Math.max(0, 1 - remaining / duration)) : 0;
+          const sharedPauses = interruptions(runtime, now);
+          const phase2Start = runtime.phase2StartedAtMs;
+          const mediation = (track.mediationMinutes || 0) * minute;
+          const after = (track.afterMinutes || 0) * minute;
+          const mediationDeadline =
+            phase2Start != null && mediation > 0 ? shiftedDeadline(phase2Start, mediation, sharedPauses) : null;
+          const afterDeadline =
+            phase2Start != null && after > 0
+              ? shiftedDeadline(phase2Start, mediation + after, sharedPauses)
+              : null;
+          const nta = (track.ntaList || []).map((group, index) => {
+            const minutes = Math.max(
+              0,
+              group.type === 'percent'
+                ? Math.ceil(((track.totalDurationMinutes || 0) * group.value) / 100)
+                : Number(group.value) || 0,
+            );
+            const ownPauses = individualPauses(runtime, index, now);
+            const combined = [...sharedPauses, ...ownPauses];
+            const exclusivePauseMs = durationOf(combined) - durationOf(sharedPauses);
+            const end = t.end + minutes * minute + exclusivePauseMs;
+            const remaining = Math.max(0, end - Math.max(now, start));
+            const paused = runtime.ntaPauses?.[index]?.started != null;
+            const phaseOneStart =
+              t.readEnd +
+              (runtime.readingPauseMs ?? (phase === 'reading' ? runtime.accumulatedPauseMs + activePause : 0));
+            const separateWindow = group.applyToPhase1 && track.phase1?.mode === 'max_window';
+            const groupDeadline = separateWindow
+              ? shiftedDeadline(phaseOneStart, ((track.phase1?.durationMinutes || 0) + minutes) * minute, combined)
+              : deadline;
+            const started = phase !== 'idle' && now >= start;
+            return {
+              minutes,
+              end,
+              deadline: groupDeadline,
+              remaining,
+              paused,
+              canPause: started && remaining > 0 && !paused,
+              canHandIn:
+                started &&
+                track.phase1?.mode === 'max_window' &&
+                ['phase1', 'phase2', 'finished'].includes(phase) &&
+                runtime.status !== 'paused' &&
+                !paused &&
+                now >= phaseOneStart &&
+                now < groupDeadline,
+            };
+          });
+          return {
+            status: runtime.status,
+            start,
+            end: t.end,
+            deadline,
+            remaining,
+            phaseRemaining,
+            progress,
+            nta,
+            mediationDeadline,
+            afterDeadline,
+          };
+        }
+
+        return { init, step, view };
+      })();
+
+      const labels = [
+        'Zeitfenster B',
+        'Zeitfenster C',
+        'Zeitfenster D',
+        'Gruppe B',
+        'Gruppe C',
+        'Gruppe D',
+        'NTA 1',
+        'NTA 2',
+        'NTA 3',
+      ];
+      function freeLabels(track) {
+        const used = new Set(track.ntaList.map((n) => n.label));
+        const result = labels.filter((l) => !used.has(l));
+        for (let i = 4; result.length < 9; i++) {
+          const label = 'Zeitfenster ' + i;
+          if (!used.has(label)) result.push(label);
+        }
+        return result;
+      }
+      const aids = [
+        'Ohne Hilfsmittel',
+        'Wörterbuch',
+        'Formelsammlung',
+        'GTR / CAS / WTR',
+        'Periodensystem',
+        'Gesetzestexte',
+      ];
+      function trackFrom(presetId, id) {
+        return {
+          ...JSON.parse(JSON.stringify(presets[presetId])),
+          id,
+          presetId,
+          scheduled: presets[presetId].scheduled || '',
+          subject: '',
+          ntaList: [],
+          runtime: ExamEngine.init(),
+        };
+      }
+      function defaultRoom() {
+        const math = trackFrom(8, 1),
+          language = trackFrom(10, 2);
+        math.title = 'Mathematik · EF';
+        language.title = 'Englisch · Q1';
+        return {
+          roomTitle: 'Nachschreibetermin',
+          globalNotice: '',
+          warningThresholdMinutes: 10,
+          theme: 'light',
+          seconds: 'last5',
+          tracks: [math, language],
+        };
+      }
+      function configOf(room) {
+        return { ...room, tracks: room.tracks.map(({ runtime, ...config }) => config) };
+      }
+      function parseConfig(json) {
+        const r = JSON.parse(json);
+        const requireValid = (valid) => {
+          if (!valid) throw Error('Ungültige Raumvorlage');
+        };
+        const num = (n, min, max = 480) => Number.isInteger(n) && n >= min && n <= max;
+        const str = (s, max) => typeof s === 'string' && s.length <= max;
+        const keys = (obj, allowed) => Object.keys(obj).every((k) => allowed.includes(k));
+        requireValid(
+          keys(r, ['roomTitle', 'globalNotice', 'warningThresholdMinutes', 'theme', 'seconds', 'tracks']),
+        );
+        requireValid(
+          str(r.roomTitle, 70) &&
+            str(r.globalNotice, 150) &&
+            ['light', 'dark', 'mono'].includes(r.theme) &&
+            ['always', 'last5', 'off'].includes(r.seconds ?? 'last5') &&
+            [5, 10, 15].includes(r.warningThresholdMinutes),
+        );
+        requireValid(Array.isArray(r.tracks) && num(r.tracks.length, 1, 8));
+        r.tracks.forEach((t, i) => {
+          requireValid(
+            keys(t, [
+              'group',
+              'title',
+              'readingMinutes',
+              'totalDurationMinutes',
+              'phase1',
+              'allowedAids',
+              'id',
+              'presetId',
+              'subject',
+              'afterMinutes',
+              'mediationMinutes',
+              'scheduled',
+              'ntaList',
+            ]),
+          );
+          t.group = presets[t.presetId]?.group;
+          requireValid(
+            num(t.presetId, 0, presets.length - 1) &&
+              str(t.title, 60) &&
+              t.title.trim() &&
+              num(t.totalDurationMinutes, 1) &&
+              num(t.readingMinutes, 0),
+          );
+          requireValid(str(t.scheduled, 5) && /^(?:([01]\d|2[0-3]):[0-5]\d)?$/.test(t.scheduled));
+          requireValid(
+            Array.isArray(t.allowedAids) && t.allowedAids.length <= 7 && t.allowedAids.every((x) => str(x, 60)),
+          );
+          const p = t.phase1;
+          requireValid(
+            t.subject === undefined ||
+              t.subject === '' ||
+              (typeof t.subject === 'string' && Object.hasOwn(subjects, t.subject)),
+          );
+          requireValid(num(t.afterMinutes ?? 0, 0) && num(t.mediationMinutes ?? 0, 0));
+          requireValid(
+            p
+              ? p.durationMinutes + (t.mediationMinutes || 0) < t.totalDurationMinutes
+              : !t.afterMinutes && !t.mediationMinutes,
+          );
+          requireValid(
+            p === null ||
+              (p &&
+                keys(p, ['mode', 'name', 'durationMinutes', 'autoTransition']) &&
+                ['max_window', 'hard_collect'].includes(p.mode) &&
+                str(p.name, 40) &&
+                p.name.trim() &&
+                num(p.durationMinutes, 1, t.totalDurationMinutes - 1) &&
+                typeof p.autoTransition === 'boolean'),
+          );
+          requireValid(
+            Array.isArray(t.ntaList) && new Set(t.ntaList.map((n) => n.label)).size === t.ntaList.length,
+          );
+          t.ntaList.forEach((n, j) => {
+            n.id = j + 1;
+          });
+          for (const n of t.ntaList)
+            requireValid(
+              keys(n, ['id', 'label', 'type', 'value', 'applyToPhase1']) &&
+                typeof n.label === 'string' &&
+                (labels.includes(n.label) || /^Zeitfenster [1-9]\d*$/.test(n.label)) &&
+                ['minutes', 'percent'].includes(n.type) &&
+                num(n.value, 1) &&
+                typeof n.applyToPhase1 === 'boolean' &&
+                (!n.applyToPhase1 || p?.mode === 'max_window'),
+            );
+          t.id = i + 1;
+          t.runtime = ExamEngine.init();
+        });
+        return r;
+      }
+      function runSelfTests() {
+        const passed = [];
+        function check(name, fn) {
+          fn();
+          passed.push(name);
+        }
+        function assert(ok, message) {
+          if (!ok) throw new Error(message || 'Selbsttest fehlgeschlagen');
+        }
+        function eq(actual, expected, message) {
+          assert(
+            actual === expected,
+            (message || 'Wert stimmt nicht') + ': erwartet ' + expected + ', erhalten ' + actual,
+          );
+        }
+        function create(opts) {
+          opts = opts || {};
+          return Object.assign(
+            {
+              id: 't',
+              title: 'Test',
+              presetId: 'default',
+              allowedAids: [],
+              readingMinutes: 0,
+              totalDurationMinutes: 100,
+              phase1: null,
+              ntaList: [],
+              runtime: ExamEngine.init(),
+            },
+            opts,
+          );
+        }
+        function run(track, at, action, value) {
+          return ExamEngine.step(track, at, action || 'tick', value);
+        }
+        function view(track, at) {
+          return ExamEngine.view(run(track, at), at);
+        }
+        function start(track, at) {
+          return run(track, at, 'start');
+        }
+
+        check('Start, Laufzeit und Abschluss', () => {
+          let t = start(create(), 0);
+          eq(view(t, 30_000).status, 'phase2');
+          eq(view(t, 6 * 60_000).remaining, 94 * 60_000);
+          eq(view(t, 100 * 60_000).remaining, 0);
+          eq(view(t, 100 * 60_000).status, 'finished');
+        });
+
+        check('Mehrstündige Pause und Zeitverlängerung', () => {
+          let t = start(create({ totalDurationMinutes: 60 }), 0);
+          t = run(t, 10 * 60_000, 'pause');
+          t = run(t, 4 * 60 * 60_000, 'extend', 5);
+          t = run(t, 4 * 60 * 60_000, 'resume');
+          const v = view(t, 4 * 60 * 60_000);
+          eq(v.remaining, 55 * 60_000);
+          eq(v.end, 4 * 60 * 60_000 + 55 * 60_000);
+        });
+
+        check('Max-Fenster und frühe Abgabe (25 von 100)', () => {
+          let t = start(
+            create({
+              totalDurationMinutes: 100,
+              phase1: { mode: 'max_window', name: 'Teil 1', durationMinutes: 25, autoTransition: true },
+            }),
+            0,
+          );
+          eq(view(t, 24 * 60_000).deadline, 25 * 60_000);
+          eq(view(t, 24 * 60_000).phaseRemaining, 76 * 60_000);
+          eq(view(t, 25 * 60_000).phaseRemaining, 75 * 60_000);
+          t = run(t, 20 * 60_000, 'handin');
+          eq(t.runtime.earlyHandIns.length, 1);
+          eq(t.runtime.earlyHandIns[0].elapsedPhase1Min, 20);
+          eq(t.runtime.earlyHandIns[0].remainingPhase2Min, 80);
+        });
+
+        check('Max-Fenster und frühe Abgabe (100 von 255)', () => {
+          let t = start(
+            create({
+              totalDurationMinutes: 255,
+              phase1: { mode: 'max_window', name: 'Teil 1', durationMinutes: 100, autoTransition: true },
+            }),
+            0,
+          );
+          t = run(t, 90 * 60_000, 'handin');
+          eq(t.runtime.earlyHandIns[0].elapsedPhase1Min, 90);
+          eq(t.runtime.earlyHandIns[0].remainingPhase2Min, 165);
+        });
+
+        for (const [phase, total] of [
+          [10, 90],
+          [20, 135],
+          [30, 180],
+          [30, 270],
+        ]) {
+          check('Sammelphase ' + phase + ' von ' + total + ' Minuten', () => {
+            let t = start(
+              create({
+                totalDurationMinutes: total,
+                phase1: { mode: 'hard_collect', name: 'Sammeln', durationMinutes: phase, autoTransition: false },
+              }),
+              0,
+            );
+            eq(view(t, (phase - 1) * 60_000).phaseRemaining, 60_000);
+            t = run(t, phase * 60_000);
+            eq(view(t, phase * 60_000).status, 'collecting');
+            const releaseAt = (phase + 7) * 60_000;
+            eq(view(t, releaseAt).remaining, (total - phase) * 60_000);
+            t = run(t, releaseAt, 'release');
+            eq(view(t, releaseAt).status, 'phase2');
+            eq(view(t, releaseAt).end, (total + 7) * 60_000);
+          });
+        }
+
+        check('Übergang der Sammelphase ohne Unterbrechung', () => {
+          let t = start(
+            create({
+              totalDurationMinutes: 90,
+              phase1: { mode: 'hard_collect', name: 'Sammeln', durationMinutes: 10, autoTransition: true },
+            }),
+            0,
+          );
+          eq(view(t, 10 * 60_000).phaseRemaining, 80 * 60_000);
+          eq(view(t, 10 * 60_000).status, 'phase2');
+        });
+
+        check('Nachteilsausgleich Minuten und aufgerundete Prozentwerte', () => {
+          let t = start(
+            create({
+              totalDurationMinutes: 101,
+              ntaList: [
+                { id: 'm', label: 'Minuten', type: 'minutes', value: 15, applyToPhase1: false },
+                { id: 'p', label: 'Prozent', type: 'percent', value: 10, applyToPhase1: false },
+              ],
+            }),
+            0,
+          );
+          const v = view(t, 0);
+          eq(v.nta[0].minutes, 15);
+          eq(v.nta[1].minutes, 11);
+          eq(v.nta[0].end - v.end, 15 * 60_000);
+          eq(v.nta[1].end - v.end, 11 * 60_000);
+        });
+
+        check('Nachteilsausgleich mit verlängerter Teil-A-Frist', () => {
+          let t = start(
+            create({
+              totalDurationMinutes: 100,
+              phase1: { mode: 'max_window', durationMinutes: 25 },
+              ntaList: [{ id: 'x', label: 'Minuten', type: 'minutes', value: 20, applyToPhase1: true }],
+            }),
+            0,
+          );
+          const v = view(t, 0);
+          eq(v.end, 100 * 60_000);
+          eq(v.nta[0].minutes, 20);
+          eq(v.deadline, 25 * 60_000);
+          eq(v.nta[0].deadline - v.deadline, 20 * 60_000);
+          eq(v.nta[0].end - v.end, 20 * 60_000);
+        });
+
+        check('Vier Kurse laufen parallel gestaffelt', () => {
+          const tracks = [0, 1, 2, 3].map((i) =>
+            start(create({ id: 'c' + i, totalDurationMinutes: 60 + i * 10 }), i * 5 * 60_000),
+          );
+          const at = 20 * 60_000;
+          const remaining = tracks.map((t) => view(t, at).remaining);
+          eq(remaining[0], 40 * 60_000);
+          eq(remaining[1], 55 * 60_000);
+          eq(remaining[2], 70 * 60_000);
+          eq(remaining[3], 85 * 60_000);
+        });
+
+        check('Konfiguration lässt sich als JSON zurücklesen', () => {
+          const config = configOf(defaultRoom());
+          const parsed = parseConfig(JSON.stringify(config));
+          assert(parsed && typeof parsed === 'object');
+        });
+
+        check('Ungültige Dauer wird abgewiesen', () => {
+          let rejected = false;
+          const config = configOf(defaultRoom());
+          config.tracks[0].totalDurationMinutes = -1;
+          try {
+            parseConfig(JSON.stringify(config));
+          } catch (_) {
+            rejected = true;
+          }
+          assert(rejected, 'Negative Dauer wurde akzeptiert');
+        });
+
+        check('Mehr als acht Kurse werden abgewiesen', () => {
+          const config = configOf(defaultRoom());
+          while (config.tracks.length < 9) {
+            config.tracks.push({ ...config.tracks[0], id: 'test-' + config.tracks.length });
+          }
+          let rejected = false;
+          try {
+            parseConfig(JSON.stringify(config));
+          } catch (_) {
+            rejected = true;
+          }
+          assert(rejected, 'Neun Kurse wurden akzeptiert');
+        });
+
+        check('Verspäteter Tick nach geplantem Start und Auswahlzeit', () => {
+          const m = 60000;
+          let t = run({ ...trackFrom(9, 1), readingMinutes: 5 }, 0, 'start', 10 * m);
+          t = run(t, 30 * m);
+          eq(t.runtime.collectionStartedAtMs, 25 * m);
+          eq(t.runtime.auditLog[0].timestampMs, 10 * m);
+          eq(t.runtime.status, 'collecting');
+          eq(view(t, 30 * m).phaseRemaining, 0);
+          t = run(t, 31 * m, 'release');
+          eq(view(t, 31 * m).end, 111 * m);
+        });
+        check('Hörverstehen mit verlängertem Schreibteil und späterem Ende', () => {
+          const m = 60000;
+          let t = run(
+            {
+              ...trackFrom(9, 1),
+              ntaList: [{ label: 'Gruppe B', value: 15, type: 'minutes', applyToPhase1: false }],
+            },
+            0,
+            'start',
+          );
+          eq(view(t, 0).nta[0].deadline, 10 * m);
+          t = run(t, 12 * m, 'release');
+          eq(view(t, 92 * m).nta[0].remaining, 15 * m);
+          eq(view(t, 107 * m).nta[0].remaining, 0);
+        });
+        check('Alle NRW-Vorlagen sind gültig', () => {
+          presets.forEach((p, i) =>
+            parseConfig(JSON.stringify(configOf({ ...defaultRoom(), tracks: [trackFrom(i, 1)] }))),
+          );
+          eq(presets[6].totalDurationMinutes, 285);
+          eq(presets[7].totalDurationMinutes, 315);
+        });
+        check('300 Minuten mit sekundengenauer Pause und fünf Minuten Ausgleich', () => {
+          const m = 60000;
+          let t = start(trackFrom(0, 1), 123);
+          t = run(t, 45 * m + 123, 'pause');
+          t = run(t, 48 * m + 5123, 'resume');
+          t = run(t, 290 * m, 'extend', 5);
+          eq(t.runtime.accumulatedPauseMs, 3 * m + 5000);
+          eq(view(t, 300 * m).end, 308 * m + 5123);
+          eq(view(t, 300 * m).remaining, 8 * m + 5123);
+          eq(run(t, 340 * m).runtime.auditLog.at(-1).timestampMs, 308 * m + 5123);
+        });
+        check('Unzulässige Freitext-Zeitzugaben werden abgewiesen', () => {
+          const r = configOf(defaultRoom());
+          r.tracks[0].ntaList = [{ label: 'Freitext', type: 'percent', value: 15, applyToPhase1: false }];
+          let rejected = false;
+          try {
+            parseConfig(JSON.stringify(r));
+          } catch {
+            rejected = true;
+          }
+          assert(rejected);
+        });
+        check('Individuelle Pause zählt überlappende Kurspause nur einmal', () => {
+          const m = 60_000;
+          let t = start(
+            create({
+              totalDurationMinutes: 135,
+              ntaList: [
+                { label: 'Gruppe A', type: 'percent', value: 20 },
+                { label: 'Gruppe B', type: 'minutes', value: 10 },
+              ],
+            }),
+            0,
+          );
+          t = run(t, 40 * m, 'extend', 5);
+          t = run(t, 50 * m, 'ntaPause', 0);
+          t = run(t, 55 * m, 'pause');
+          eq(view(t, 58 * m).nta[0].paused, true);
+          t = run(t, 60 * m, 'resume');
+          t = run(t, 65 * m, 'ntaResume', 0);
+          const v = view(t, 65 * m);
+          eq(v.end, 145 * m);
+          eq(v.nta[0].end, 182 * m);
+          eq(v.nta[1].end, 155 * m);
+          eq(v.nta[0].paused, false);
+        });
+
+        check('NTA-Pause und Einsammeln zählen im Überschneidungsbereich nur einmal', () => {
+          const m = 60_000;
+          let t = start(
+            create({
+              totalDurationMinutes: 90,
+              phase1: {
+                mode: 'hard_collect',
+                name: 'Hörverstehen',
+                durationMinutes: 10,
+                autoTransition: false,
+              },
+              ntaList: [{ label: 'Gruppe A', type: 'minutes', value: 10 }],
+            }),
+            0,
+          );
+          t = run(t, 8 * m, 'ntaPause', 0);
+          t = run(t, 15 * m, 'release');
+          t = run(t, 18 * m, 'ntaResume', 0);
+          eq(view(t, 18 * m).end, 95 * m);
+          eq(view(t, 18 * m).nta[0].end, 110 * m);
+        });
+
+        check('Frühabgabe im verlängerten NTA-Fenster nach regulärem Teil-A-Ende', () => {
+          const m = 60_000;
+          let t = start(
+            create({
+              totalDurationMinutes: 100,
+              phase1: {
+                mode: 'max_window',
+                name: 'Teil A',
+                durationMinutes: 25,
+                autoTransition: true,
+              },
+              ntaList: [{ label: 'Gruppe A', type: 'minutes', value: 20, applyToPhase1: true }],
+            }),
+            0,
+          );
+          eq(view(t, 35 * m).nta[0].canHandIn, true);
+          t = run(t, 35 * m, 'handin', 0);
+          eq(t.runtime.earlyHandIns[0].remainingPhase2Min, 85);
+          eq(t.runtime.earlyHandIns[0].ntaIndex, 0);
+          eq(view(t, 35 * m).end, 100 * m);
+        });
+
+        check('Mediation und Auswahlzeit folgen der Freigabe und verschieben Teil 1 nicht', () => {
+          const m = 60_000;
+          let t = start(
+            create({
+              totalDurationMinutes: 285,
+              afterMinutes: 20,
+              mediationMinutes: 60,
+              phase1: {
+                mode: 'hard_collect',
+                name: 'Hörverstehen',
+                durationMinutes: 30,
+                autoTransition: false,
+              },
+            }),
+            0,
+          );
+          t = run(t, 35 * m, 'release');
+          const v = view(t, 35 * m);
+          eq(v.deadline, 30 * m);
+          eq(v.mediationDeadline, 95 * m);
+          eq(v.afterDeadline, 115 * m);
+          eq(v.end, 310 * m);
+        });
+
+        check('Fachübersicht enthält ausschließlich unterschiedliche Symbole', () => {
+          eq(new Set(Object.values(subjects)).size, Object.keys(subjects).length);
+          for (const name of Object.keys(subjects)) eq(detectSubject(name), name);
+        });
+        check('Acht Spuren und mehr als drei Zugaben überstehen JSON-Export', () => {
+          const r = defaultRoom();
+          r.tracks = Array.from({ length: 8 }, (_, i) => trackFrom(8, i + 1));
+          r.tracks[0].ntaList = labels
+            .slice(0, 5)
+            .map((label, id) => ({ label, id, value: 15, type: 'minutes', applyToPhase1: true }));
+          const plan = parseConfig(JSON.stringify(configOf(r)));
+          eq(plan.tracks.length, 8);
+          eq(plan.tracks[0].ntaList.length, 5);
+        });
+        return passed;
+      }
+    </script>
+    <script>
+      'use strict';
+      window.__runSelfTests = runSelfTests;
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"']/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+        );
+      const pad = (n) => String(n).padStart(2, '0');
+      const time = (ms) => new Date(ms).toTimeString().slice(0, 8);
+      const hm = (ms) => time(ms).slice(0, 5);
+      const minutes = (ms) => Math.max(0, Math.ceil(ms / 60000));
+      function duration(ms) {
+        const n = Math.max(0, Math.ceil(ms / 1000));
+        return (
+          (n >= 3600 ? pad(Math.floor(n / 3600)) + ':' : '') + pad(Math.floor(n / 60) % 60) + ':' + pad(n % 60)
+        );
+      }
+      const paths = {
+        start: 'M6 4v16l13-8Z',
+        pause: 'M8 5v14M16 5v14',
+        full: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+        theme: 'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+        setup: 'M3 6h4m4 0h10M3 18h10m4 0h4M7 4h4v4H7zM13 16h4v4h-4z',
+        paper: 'M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6m-6 4h4',
+        math: 'M3 19 14 4l7 15ZM8 12l2 2m4-7 2 3M5 5h4M7 3v4',
+        listen: 'M3 15v-3a9 9 0 0 1 18 0v3M3 13h5v8H5a2 2 0 0 1-2-2Zm18 0h-5v8h3a2 2 0 0 0 2-2Z',
+        arrow: 'M3 12h18m-6-6 6 6-6 6',
+        clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2',
+        edit: 'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4',
+        plus: 'M5 12h14M12 5v14',
+      };
+      const icon = (name, size = 18) =>
+        `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+      const btn = (action, label, symbol = '', style = '', title = label) =>
+        `<button type="button" class="${style}" data-act="${action}" title="${esc(title)}" aria-label="${esc(title)}">${symbol ? icon(symbol) : ''}${label}</button>`;
+      const sessionKey = 'curriculr.klausuruhr.v1',
+        templateKey = sessionKey + '.templates';
+      let wakeAttempted = false;
+      let room = defaultRoom(),
+        templates = [],
+        lastSaved = '',
+        wake = null,
+        requesting = false;
+      function storageError() {
+        $('privacy').textContent = 'Lokaler Speicher nicht verfügbar · Wiederherstellung nicht gesichert';
+      }
+      try {
+        const saved = localStorage.getItem(sessionKey);
+        if (saved) {
+          room = JSON.parse(saved);
+          room.seconds ??= 'last5';
+          for (const t of room.tracks)
+            if (t.phase1?.mode !== 'max_window') t.ntaList.forEach((n) => (n.applyToPhase1 = false));
+        } else if (matchMedia('(prefers-color-scheme: dark)').matches) room.theme = 'dark';
+        templates = JSON.parse(localStorage.getItem(templateKey) || '[]');
+      } catch {
+        storageError();
+      }
+      function save() {
+        const data = JSON.stringify(room);
+        if (data !== lastSaved) {
+          try {
+            localStorage.setItem(sessionKey, data);
+          } catch {
+            storageError();
+          }
+          lastSaved = data;
+        }
+      }
+      async function keepAwake(active) {
+        if (!active || document.hidden) {
+          wakeAttempted = false;
+          $('display').textContent = '';
+          if (wake) await wake.release().catch(() => {});
+          return;
+        }
+        if (!navigator.wakeLock || !window.isSecureContext) {
+          $('display').textContent = 'Wachhalten nicht verfügbar · Ruhezustand prüfen';
+          return;
+        }
+        if (wakeAttempted || wake || requesting) return;
+        wakeAttempted = true;
+        requesting = true;
+        try {
+          wake = await navigator.wakeLock.request('screen');
+          $('display').textContent = '● Display aktiv';
+          wake.addEventListener('release', () => {
+            wake = null;
+            $('display').textContent = wakeAttempted ? 'Display nicht gesichert · Ruhezustand prüfen' : '';
+          });
+        } catch {
+          $('display').textContent = 'Display nicht gesichert · Ruhezustand prüfen';
+        } finally {
+          requesting = false;
+        }
+      }
+      function scheduled(t, now) {
+        if (!t.scheduled) return now;
+        const d = new Date(now);
+        d.setHours(...t.scheduled.split(':').map(Number), 0, 0);
+        if (+d < now) d.setDate(d.getDate() + 1);
+        return +d;
+      }
+      let locked = false;
+      let welcome = lastSaved === '' && room.tracks.every((t) => t.runtime.status === 'idle');
+      try {
+        welcome = welcome && !localStorage.getItem(sessionKey);
+      } catch {}
+      function showWorkspace() {
+        welcome = false;
+        document.body.classList.remove('welcome');
+        layoutKey = '';
+      }
+      Object.assign(paths, {
+        sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
+        help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1',
+        grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+        lock: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3',
+        screen: 'M2 4h20v13H2zM12 17v4m-5 0h10',
+        book: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+      });
+      function subjectIcon(t, fallback) {
+        const key = t.subject || detectSubject(t.title);
+        if (!Object.hasOwn(subjects, key)) return icon(fallback, 26);
+        return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${esc(key)}">${subjects[key]}</svg>`;
+      }
+      function countdown(ms) {
+        return ms <= 0
+          ? '00:00'
+          : room.seconds === 'always' || (room.seconds === 'last5' && ms <= 300000)
+            ? duration(ms)
+            : minutes(ms) + ' Min.';
+      }
+      function renderControls(ts) {
+        document.body.classList.toggle('welcome', welcome);
+        if (welcome)
+          update(
+            'intro',
+            `<div class="row"><div><h1>Welche Prüfung steht an?</h1><p>Eine Dauer wählen oder mehrere Kurse für denselben Raum einrichten.</p></div><div class="introclock">${time(Date.now()).slice(0, 5)}</div></div>
+    <div class="choices">
+      <section><span class="symbol">${icon('clock', 28)}</span><h2>Eine Arbeit</h2><p>Mit einer Dauer beginnen und bei Bedarf Fach, Phasen oder Zeitzugaben anpassen.</p><div class="row">${[45, 60, 90].map((m) => btn('quick' + m, m + ' Min.', '', 'primary')).join('')}</div></section>
+      <section><span class="symbol">${icon('grid', 28)}</span><h2>Mehrere Kurse</h2><p>Bis zu acht Prüfungen mit eigenen Startzeiten und Abgabefristen organisieren.</p>${btn('setup', 'Kurse einrichten', 'setup')}</section>
+      <section><span class="symbol">${icon('book', 28)}</span><h2>Vorlage laden</h2><p>Einen gespeicherten Raum auswählen oder eine JSON-Datei vom Gerät laden.</p>${btn('templates', 'Vorlagen öffnen', 'paper')}</section>
+    </div>`,
+          );
+        const dark = room.theme === 'dark';
+        const hub =
+          location.protocol === 'file:'
+            ? ''
+            : `<a href="../curriculr-federmaeppchen/" title="Zurück zur Übersicht">${icon('grid')}Übersicht</a>`;
+        update(
+          'nav',
+          hub + btn('theme', dark ? 'Hell' : 'Dunkel', dark ? 'sun' : 'theme') + btn('help', 'Hilfe', 'help'),
+        );
+        update(
+          'workbar',
+          btn('setup', 'Einrichten', 'setup') +
+            btn('supervise', 'Aufsicht', 'book') +
+            btn('paper', 'Protokoll', 'paper') +
+            btn('mono', room.theme === 'mono' ? 'Farbe' : 'Ruhemodus') +
+            btn('full', 'Vollbild', 'full') +
+            btn('project', 'Projektion', 'screen') +
+            btn('lock', 'Sperren', 'lock'),
+        );
+        const ready = ts.every((t) => t.runtime.status === 'idle');
+        $('quick').hidden = !ready;
+        update(
+          'quick',
+          '<strong>Eine Arbeit</strong>' +
+            [45, 60, 90].map((m) => btn('quick' + m, m + ' Min.')).join('') +
+            btn('setup', 'Mehrere Kurse', 'plus') +
+            btn('templates', 'Vorlage laden'),
+        );
+        const announcement = ts
+          .map(
+            (t) =>
+              t.title +
+              ' · ' +
+              {
+                phase1: 'Teil 1',
+                phase2: 'Bearbeitung',
+                collecting: 'Teil 1 einsammeln',
+                finished: 'Reguläre Zeit beendet',
+                paused: 'Pausiert',
+                idle: 'Bereit',
+                reading: t.runtime.startLogged ? 'Auswahlzeit' : 'Geplant',
+              }[t.runtime.status],
+          )
+          .join('. ');
+        if ($('status').textContent !== announcement) $('status').textContent = announcement;
+      }
+
+      function tile(t, i, now) {
+        const p = t.phase1,
+          r = t.runtime,
+          s = r.status,
+          idle = s === 'idle',
+          planned = r.startedAtMs > now;
+        const v = ExamEngine.view(t, idle ? scheduled(t, now) : now);
+        const hard = p?.mode === 'hard_collect',
+          collect = s === 'collecting',
+          done = s === 'finished';
+        const warning =
+          !idle &&
+          !planned &&
+          !done &&
+          !collect &&
+          s !== 'paused' &&
+          v.phaseRemaining <= room.warningThresholdMinutes * 60000;
+        const extraLive = done && v.nta.some((n) => n.remaining > 0);
+        const state = planned
+          ? 'Geplant'
+          : extraLive
+            ? 'Zugabe läuft'
+            : {
+                idle: 'Bereit',
+                reading: 'Auswahlzeit',
+                phase1: 'Phase 1/2',
+                collecting: 'Einsammeln',
+                phase2: p ? 'Phase 2/2' : 'Bearbeitung',
+                paused: 'Pausiert',
+                finished: 'Zeit beendet',
+              }[s];
+        const phaseOpen = p && ['idle', 'reading', 'phase1'].includes(s === 'paused' ? r.statusBeforePause : s);
+        const reading = idle
+          ? t.readingMinutes > 0
+          : s === 'reading' || (s === 'paused' && r.statusBeforePause === 'reading');
+        const part = collect
+          ? 'Teil 1 jetzt einsammeln'
+          : phaseOpen
+            ? esc(p.name) +
+              (hard ? ' · Einsammeln um ' : ' bis max. ') +
+              hm(v.deadline) +
+              ' · noch ' +
+              minutes(Math.min(p.durationMinutes * 60000, v.deadline - Math.max(v.start, now))) +
+              ' Min.'
+            : extraLive
+              ? 'Reguläre Zeit beendet'
+              : done
+                ? 'Zeit beendet'
+                : v.mediationDeadline > now
+                  ? 'Sprachmittlung bis ' + hm(v.mediationDeadline)
+                  : v.afterDeadline > now
+                    ? 'Auswahl bis ' + hm(v.afterDeadline)
+                    : p
+                      ? 'Teil 2 · Bearbeitung'
+                      : t.totalDurationMinutes + ' Min. Bearbeitungszeit';
+        const total = t.totalDurationMinutes + t.readingMinutes + (t.afterMinutes || 0) + r.extraMinutesAdded;
+        const action = idle
+          ? btn('start', t.scheduled ? 'Planen' : 'Starten', 'start')
+          : planned
+            ? btn('cancel', 'Planung aufheben')
+            : done
+              ? ''
+              : collect
+                ? btn('release', 'Teil 2 freigeben', 'start', 'primary')
+                : s === 'paused'
+                  ? btn('resume', 'Fortsetzen', 'start')
+                  : btn('pause', 'Pause', 'pause');
+        const label = planned
+          ? 'Bis zum Start'
+          : reading
+            ? 'Auswahlzeit'
+            : hard && phaseOpen
+              ? 'Restzeit Teil 1'
+              : 'Restzeit';
+        return `<article data-i="${i}" class="${hard ? 'language ' : ''}${warning ? 'warn' : s}">
+    <div class="course"><span class="symbol">${subjectIcon(t, hard ? 'listen' : p ? 'math' : 'paper')}</span><strong>${esc(t.title)}</strong><span class="badge">${warning ? state + ' · ' + minutes(v.phaseRemaining) + ' Min.' : state}</span></div>
+    <div class="times"><div><small>${idle && !t.scheduled ? 'Start (jetzt)' : 'Start'}</small>${new Date(v.start).toDateString() === new Date(now).toDateString() ? '' : v.start > now ? 'morgen ' : 'gestern '}${hm(v.start)}</div>${icon('arrow', 26)}<div><small>${collect ? 'Frühestes Ende' : 'Gesamtende'}</small>${hm(v.end)}</div></div>
+    <small class="timerLabel">${label}</small>
+    <div class="timer" role="timer" aria-label="${label}">${countdown(v.phaseRemaining)}</div>
+    <small>${t.totalDurationMinutes + (t.afterMinutes || 0) + r.extraMinutesAdded} Min. gesamt${t.readingMinutes ? ' + ' + t.readingMinutes + ' Min. Auswahl' : ''}</small>
+    <div class="bar"><b style="width:${v.progress * 100}%"></b>${p ? `<i style="left:${(100 * (t.readingMinutes + p.durationMinutes)) / total}%"></i>` : ''}</div>
+    <div class="phase">${icon('clock', 20)}${part}</div>
+    ${v.nta
+      .map((n, j) => {
+        const a = t.ntaList[j];
+        return `<div class="nta">
+        <strong>${esc(a.label)} · ${hm(n.end)}</strong> · ${n.paused ? 'Pause · ' : ''}${n.remaining ? 'noch ' + minutes(n.remaining) + ' Min.' : 'beendet'}
+        <small><span class="amount">(+${a.type === 'percent' ? a.value + ' % / +' : ''}${n.minutes} Min.)</span>${p && a.applyToPhase1 ? ' · Teil 1 bis ' + hm(n.deadline) : ''}</small>
+        <div class="row ntaActions">${n.paused ? btn('ntaResume:' + j, 'Fortsetzen') : n.canPause ? btn('ntaPause:' + j, 'Einzelpause') : ''}
+        ${n.canHandIn ? btn('handin:' + j, 'Teil A abgeben') : ''}</div></div>`;
+      })
+      .join('')}
+    <div class="tools">${p && phaseOpen && t.allowedAids.length ? 'Teil 2' : ''}${t.allowedAids.map((a) => '<span class="chip">' + esc(a) + '</span>').join('')}</div>
+    <div class="row actions">${action}${idle ? btn('edit', 'Bearbeiten', 'edit') : !done && !planned ? btn('one', '+1 Min.') + btn('five', '+5 Min.') : ''}
+    ${s === 'phase1' && !hard ? btn('handin', 'Teil A vorzeitig abgegeben') : ''}</div></article>`;
+      }
+      // Preserve focus and pointer targets when only clock values change.
+      function sync(node, next) {
+        if (node.nodeName !== next.nodeName) {
+          node.replaceWith(next);
+          return;
+        }
+        if (node.nodeType === 3) {
+          if (node.data !== next.data) node.data = next.data;
+          return;
+        }
+        for (const a of [...node.attributes]) if (!next.hasAttribute(a.name)) node.removeAttribute(a.name);
+        for (const a of next.attributes)
+          if (node.getAttribute(a.name) !== a.value) node.setAttribute(a.name, a.value);
+        while (node.childNodes.length > next.childNodes.length) node.lastChild.remove();
+        [...next.childNodes].forEach((child, i) =>
+          node.childNodes[i] ? sync(node.childNodes[i], child) : node.append(child),
+        );
+      }
+      function update(id, html) {
+        const el = $(id);
+        if (el.cached === html) return;
+        el.cached = html;
+        const copy = el.cloneNode(false);
+        copy.innerHTML = html;
+        sync(el, copy);
+      }
+      const live = (t) => ['phase1', 'phase2', 'reading'].includes(t.runtime.status) && t.runtime.startLogged;
+      let layoutKey = '';
+      function fitGrid() {
+        const grid = $('grid');
+        const key = [
+          innerWidth,
+          innerHeight,
+          document.body.className,
+          room.globalNotice,
+          room.roomTitle,
+          ...room.tracks.map((t) => [
+            t.runtime.status,
+            t.title,
+            t.ntaList.length,
+            t.runtime.ntaPauses?.map((p) => p?.started),
+            t.runtime.startLogged,
+            t.allowedAids,
+            t.phase1?.name,
+          ]),
+        ].join('|');
+        if (key === layoutKey) return;
+        layoutKey = key;
+        grid.style.zoom = 1;
+        if (innerWidth < 950) return;
+        const available =
+          innerHeight - (grid.getBoundingClientRect().top + scrollY) - ($('notice').textContent ? 70 : 12);
+        for (let z = 1; z > 0.55 && grid.getBoundingClientRect().height > available; ) {
+          z -= 0.025;
+          grid.style.zoom = z;
+        }
+      }
+      window.addEventListener('resize', fitGrid);
+      function render() {
+        const now = Date.now();
+        room.tracks = room.tracks.map((t) => ExamEngine.step(t, now));
+        const ts = room.tracks,
+          n = ts.length;
+        document.documentElement.dataset.theme = room.theme;
+        $('roomTitle').textContent = room.roomTitle;
+        $('date').textContent = new Date(now).toLocaleDateString('de-DE', { dateStyle: 'full' });
+        $('clock').textContent = room.seconds === 'always' ? time(now) : hm(now);
+        $('notice').textContent = room.globalNotice;
+        renderControls(ts);
+        const paused = ts.some((t) => t.runtime.status === 'paused') && !ts.some(live);
+        update(
+          'all',
+          (ts.some((t) => t.runtime.status === 'idle') ? btn('begin', 'Alle starten', 'start', 'primary') : '') +
+            btn('toggle', paused ? 'Alle fortsetzen' : 'Alle pausieren', paused ? 'start' : 'pause'),
+        );
+        $('all').lastChild.disabled = !paused && !ts.some(live);
+        $('grid').style.setProperty('--cols', n === 1 ? 1 : n <= 4 ? 2 : n <= 6 ? 3 : 4);
+        $('grid').className = n === 1 ? 'single' : n > 6 ? 'dense eight' : n > 2 ? 'dense' : '';
+        update('grid', ts.map((t, i) => tile(t, i, now)).join(''));
+        fitGrid();
+        if (!welcome) save();
+        keepAwake(
+          ts.some(
+            (t) =>
+              t.runtime.status !== 'idle' &&
+              (t.runtime.status !== 'finished' || ExamEngine.view(t, now).nta.some((n) => n.remaining)),
+          ),
+        );
+      }
+      let draft,
+        index = 0,
+        templateName = '',
+        selected = 0;
+      const input = (key, title, value, type = 'text', limit = 60) =>
+        `<label>${title}<input data-key="${key}" type="${type}" value="${esc(value)}" maxlength="${limit}" ${type === 'number' ? 'min="0" max="480"' : ''}></label>`;
+      const select = (key, title, value, options) =>
+        `<label>${title}<select data-key="${key}">${options
+          .map((o) => {
+            const [v, label] = Array.isArray(o) ? o : [o, o];
+            return `<option value="${esc(v)}" ${String(v) === String(value) ? 'selected' : ''}>${esc(label)}</option>`;
+          })
+          .join('')}</select></label>`;
+      const allIdle = (r) => r.tracks.every((t) => t.runtime.status === 'idle');
+      function openSetup(i = 0, quickMinutes = null) {
+        if (quickMinutes != null && !allIdle(room))
+          return alert('Für eine neue Arbeit zuerst das Protokoll sichern und die Sitzung zurücksetzen.');
+        draft = structuredClone(room);
+        index = i;
+        if (quickMinutes != null) {
+          const presetIndex = presets.findIndex(
+            (p) => p.group === 'Sek I Klassenarbeit' && p.totalDurationMinutes === quickMinutes && !p.phase1,
+          );
+          if (presetIndex < 0) return;
+          draft.roomTitle = 'Klassenarbeit';
+          draft.tracks = [trackFrom(presetIndex, 1)];
+          index = 0;
+        }
+        $('setup').replaceChildren();
+        drawSetup();
+        $('setup').showModal();
+        $('setup').scrollTop = 0;
+      }
+      function setupOverview() {
+        const now = Date.now();
+        return draft.tracks
+          .map((t) => {
+            const start = t.runtime.startedAtMs ?? scheduled(t, now);
+            const total = t.totalDurationMinutes + t.readingMinutes + (t.afterMinutes || 0);
+            const end = start + total * 60000;
+            const fixed =
+              (t.scheduled || t.runtime.startedAtMs != null) && Number.isFinite(start)
+                ? new Date(start).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' }) +
+                  ' ' +
+                  hm(start)
+                : 'bei Start';
+            const endText =
+              t.runtime.startedAtMs != null
+                ? hm(ExamEngine.view(t, now).end) + ' Uhr'
+                : t.scheduled && Number.isFinite(end)
+                  ? new Date(end).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' }) +
+                    ' ' +
+                    hm(end) +
+                    ' Uhr'
+                  : 'nach ' + (total || '–') + ' Min.';
+            const phase = t.phase1
+              ? ' · ' + esc(t.phase1.name) + ' ' + (t.phase1.durationMinutes || '–') + ' Min.'
+              : '';
+            const stages =
+              (t.readingMinutes ? ' · Vorlauf ' + t.readingMinutes + ' Min.' : '') +
+              (t.mediationMinutes ? ' · Sprachmittlung ' + t.mediationMinutes + ' Min.' : '') +
+              (t.afterMinutes ? ' · Auswahl in Teil 2 ' + t.afterMinutes + ' Min.' : '');
+            const extra = t.ntaList
+              .map((n) => esc(n.label) + ' +' + (n.value || '–') + (n.type === 'percent' ? ' %' : ' Min.'))
+              .join(', ');
+            return (
+              '<li><strong>' +
+              esc(t.title || 'Kurs ohne Titel') +
+              '</strong> · Beginn ' +
+              fixed +
+              ' · Ende ' +
+              endText +
+              phase +
+              stages +
+              (extra ? ' · ' + extra : '') +
+              '</li>'
+            );
+          })
+          .join('');
+      }
+      function drawSetup() {
+        const t = draft.tracks[index],
+          p = t.phase1,
+          locked = t.runtime.status !== 'idle';
+        const categories = new Map();
+        presets.forEach((preset, i) => {
+          if (!categories.has(preset.group)) categories.set(preset.group, []);
+          categories.get(preset.group).push([preset, i]);
+        });
+        const choices = [...categories]
+          .map(
+            ([group, items]) =>
+              '<optgroup label="' +
+              esc(group) +
+              '">' +
+              items
+                .map(
+                  ([preset, i]) =>
+                    '<option value="' +
+                    i +
+                    '"' +
+                    (t.presetId === i ? ' selected' : '') +
+                    '>' +
+                    esc(preset.title) +
+                    ' · ' +
+                    preset.totalDurationMinutes +
+                    ' Min.</option>',
+                )
+                .join('') +
+              '</optgroup>',
+          )
+          .join('');
+        const available = freeLabels(t);
+        const canSort = allIdle(draft) && draft.tracks.length > 1;
+        const open = (id) => ($(id)?.open ? ' open' : '');
+        $('setup').innerHTML =
+          `<div class="row"><h2 style="margin-right:auto">Klausuruhr einrichten</h2>${btn('close', 'Abbrechen')}</div>
+  <small>100 % lokal im Browser · Keine Schülerdaten · Datenschutz-Stufe 0</small>
+  <p>Keine Namen, Initialen oder Diagnosen eintragen. Zeiten und Hilfsmittel vor dem Einsatz anhand der aktuellen Vorgaben prüfen.</p>
+  <div class="row">${input('roomTitle', 'Raum / Termin', draft.roomTitle, 'text', 70)}${select(
+    'warningThresholdMinutes',
+    'Warnung vor Ende',
+    draft.warningThresholdMinutes,
+    [5, 10, 15].map((n) => [n, n + ' Min.']),
+  )}${select('seconds', 'Sekunden', draft.seconds ?? 'always', [
+    ['off', 'Aus'],
+    ['last5', 'Letzte 5 Minuten'],
+    ['always', 'Immer'],
+  ])}</div>
+  ${input('globalNotice', 'Hinweis auf der Anzeige', draft.globalNotice, 'text', 150)}
+  <hr><div class="row setup-tracks">${draft.tracks.map((x, i) => btn('tab' + i, esc(x.title || 'Spur ' + (i + 1)), '', index === i ? 'primary' : '', x.title || 'Spur ' + (i + 1))).join('')}${draft.tracks.length < 8 ? btn('add', 'Spur hinzufügen', 'plus') : ''}</div>
+  ${locked ? '<p>Diese Spur ist gestartet oder geplant. Einstellungen sind gesperrt.</p>' : ''}
+  <fieldset ${locked ? 'disabled' : ''}>
+  <label>Prüfungsvorlage<select data-key="presetId">${choices}</select></label>
+  <div class="row"><span id="previewIcon" class="symbol">${subjectIcon(t, 'paper')}</span>${input('title', 'Kurs / Fach', t.title)}${select('subject', 'Fachsymbol', t.subject || '', [['', 'Automatisch'], ...Object.keys(subjects).sort((a, b) => a.localeCompare(b, 'de'))])}${input('scheduled', 'Geplanter Start', t.scheduled, 'time')}</div>
+  <small>Ohne Uhrzeit startet die Arbeit per Knopfdruck. Vergangene Uhrzeiten gelten für morgen.</small>
+  <div class="row">${input('totalDurationMinutes', 'Bearbeitung (1–480 Min.)', t.totalDurationMinutes, 'number')}${input('readingMinutes', 'Vorlauf vor Beginn (Min.)', t.readingMinutes, 'number')}</div>
+  <details id="setupPractice"${open('setupPractice')}><summary>Praxiszuschlag</summary><div class="row"><label>Zusätzliche Bearbeitungszeit (1–45 Min.)<input id="practiceMinutes" type="number" min="1" max="45" step="1" value="45"></label>${btn('practice', 'Zur Bearbeitungszeit addieren')}</div></details>
+  ${select('mode', 'Prüfungsablauf', p?.mode || 'none', [
+    ['none', 'Einteilig'],
+    ['max_window', 'Gleitendes Abgabefenster'],
+    ['hard_collect', 'Fester Einsammel-Stopp'],
+  ])}
+  ${
+    p
+      ? `<div class="row">${input('name', 'Teil 1', p.name, 'text', 40)}${input('durationMinutes', 'Teil 1 (Min.)', p.durationMinutes, 'number')}${
+          p.mode === 'hard_collect'
+            ? select('autoTransition', 'Teil 2', p.autoTransition, [
+                [false, 'Manuelle Freigabe'],
+                [true, 'Nahtloser Übergang'],
+              ])
+            : ''
+        }</div>`
+      : ''
+  }
+  ${p ? '<div class="row">' + input('afterMinutes', 'Auswahl in Teil 2 (Min.)', t.afterMinutes ?? 0, 'number') + input('mediationMinutes', 'Sprachmittlung (Min.)', t.mediationMinutes ?? 0, 'number') + '</div><small>Auswahlzeit kommt hinzu. Sprachmittlung ist in der Bearbeitungszeit enthalten und beginnt direkt nach Teil 1.</small>' : ''}
+  <details id="setupAids"${open('setupAids') || (t.allowedAids.some((a) => a !== aids[0]) ? ' open' : '')}><summary>Hilfsmittel ${p ? 'für Teil 2' : ''}</summary>
+
+  <div class="row">${aids.map((a, i) => `<button data-act="aid${i}" aria-pressed="${t.allowedAids.includes(a)}">${a}</button>`).join('')}</div>
+  ${input('custom', 'Weiteres Hilfsmittel', t.allowedAids.find((a) => !aids.includes(a)) || '')}</details>
+  <details id="setupNta"${open('setupNta') || (t.ntaList.length ? ' open' : '')}><summary>Anonyme Zeitzugaben</summary>
+  ${p?.mode === 'hard_collect' ? '<p>Für eine abweichende Einsammelzeit eine eigene Spur einrichten.</p>' : ''}
+  ${t.ntaList
+    .map(
+      (
+        n,
+        j,
+      ) => `<div class="row">${select(j + 'label', 'Bezeichnung', n.label, [n.label, ...available])}${input(j + 'value', 'Zugabe', n.value, 'number')}${select(
+        j + 'type',
+        'Einheit',
+        n.type,
+        [
+          ['minutes', 'Minuten'],
+          ['percent', 'Prozent'],
+        ],
+      )}
+  ${
+    p?.mode === 'max_window'
+      ? select(j + 'applyToPhase1', 'Geltung', n.applyToPhase1, [
+          [false, 'Nur Gesamtende'],
+          [true, 'Auch Teil 1'],
+        ])
+      : ''
+  }${btn('del' + j, 'Entfernen')}</div>`,
+    )
+    .join('')}
+  <div class="row">${available.length ? btn('nta', 'Zeitzugabe hinzufügen', 'plus') : ''}</div></details><div class="row">${draft.tracks.length > 1 ? btn('remove', 'Spur löschen') : ''}</div></fieldset>
+  <details id="setupTemplates"${open('setupTemplates')}><summary>Raumvorlagen</summary>
+  <div class="row">${input('template', 'Vorlagenname', templateName)}${btn('store', 'Lokal speichern')}${btn('export', 'JSON exportieren')}</div>
+  ${
+    templates.length
+      ? `<div class="row">${select(
+          'selected',
+          'Gespeicherte Vorlagen',
+          selected,
+          templates.map((x, i) => [i, x.name]),
+        )}${btn('load', 'Laden')}${btn('forget', 'Löschen')}</div>`
+      : ''
+  }
+  <label>JSON importieren<input type="file" id="file" accept=".json,application/json"></label></details>
+  <section class="setup-review" aria-label="Zeitübersicht"><div class="row"><h3>Zeitübersicht</h3>${canSort ? btn('sort', 'Nach Ende sortieren') : ''}</div><ul id="setupOverview">${setupOverview()}</ul></section>
+  <div class="row setup-bottom">${btn('apply', 'Übernehmen', '', 'primary')}</div>`;
+      }
+      $('setup').oninput = (e) => {
+        const el = e.target,
+          k = el.dataset.key;
+        if (!k) return;
+        const t = draft.tracks[index],
+          v = el.type === 'number' ? el.valueAsNumber : el.value;
+        if (k === 'template') templateName = v;
+        else if (k === 'selected') selected = +v;
+        else if (k === 'presetId') {
+          const next = trackFrom(+v, t.id);
+          next.title = t.title === presets[t.presetId]?.title ? next.title : t.title;
+          next.subject = t.subject || '';
+          next.scheduled = t.scheduled || next.scheduled;
+          next.ntaList = t.ntaList.map((n) => ({
+            ...n,
+            applyToPhase1: next.phase1?.mode === 'max_window' && n.applyToPhase1,
+          }));
+          draft.tracks[index] = next;
+          drawSetup();
+        } else if (k === 'mode') {
+          t.phase1 =
+            v === 'none'
+              ? null
+              : {
+                  mode: v,
+                  name: v === 'max_window' ? 'Teil A ohne TR' : 'Hörverstehen',
+                  durationMinutes: Math.max(1, Math.min(30, Math.floor(t.totalDurationMinutes / 4))),
+                  autoTransition: false,
+                };
+          if (v !== 'max_window') t.ntaList.forEach((n) => (n.applyToPhase1 = false));
+          if (v === 'none') t.afterMinutes = t.mediationMinutes = 0;
+          drawSetup();
+        } else if (k === 'custom') {
+          t.allowedAids = t.allowedAids.filter((a) => aids.includes(a) && (!v || a !== aids[0]));
+          if (v) t.allowedAids.push(v);
+        } else if (/^\d/.test(k)) {
+          const [, i, key] = k.match(/^(\d+)(.+)$/);
+          t.ntaList[+i][key] = key === 'applyToPhase1' ? v === 'true' : v;
+          if (key === 'label') drawSetup();
+        } else if (k === 'warningThresholdMinutes') draft[k] = +v;
+        else if (['roomTitle', 'globalNotice', 'seconds'].includes(k)) draft[k] = v;
+        else if (['autoTransition', 'name', 'durationMinutes'].includes(k))
+          t.phase1[k] = k === 'autoTransition' ? v === 'true' : v;
+        else if (k === 'title') {
+          t.title = v;
+        } else t[k] = v;
+        $('previewIcon').innerHTML = subjectIcon(t, 'paper');
+        $('setupOverview').innerHTML = setupOverview();
+      };
+      function loadDraft(json) {
+        if (room.tracks.some((t) => t.runtime.status !== 'idle'))
+          return alert('Vor dem Laden zuerst die Sitzung zurücksetzen.');
+        try {
+          draft = parseConfig(json);
+          index = 0;
+          drawSetup();
+        } catch {
+          alert('Ungültige JSON-Vorlage. Die aktuelle Sitzung bleibt erhalten.');
+        }
+      }
+      $('setup').onchange = async (e) => {
+        if (e.target.id === 'file' && e.target.files.length) {
+          const f = e.target.files[0];
+          if (f.size > 5000000) return alert('Vorlagendatei zu groß.');
+          loadDraft(await f.text());
+        }
+      };
+      function manage(a) {
+        const t = draft.tracks[index],
+          j = Number(a.match(/\d+$/)?.[0]);
+        if (a.startsWith('tab')) index = j;
+        if (a === 'add' && draft.tracks.length < 8) {
+          index = draft.tracks.length;
+          const presetId = presets.findIndex((p) => p.group === 'Eigene Vorlage');
+          draft.tracks.push(
+            trackFrom(presetId, 1 + Math.max(...room.tracks.map((x) => x.id), ...draft.tracks.map((x) => x.id))),
+          );
+        }
+        if (a === 'practice' && t.runtime.status === 'idle') {
+          const field = $('practiceMinutes');
+          const extra = field.valueAsNumber;
+          if (
+            !field.checkValidity() ||
+            !Number.isInteger(extra) ||
+            !Number.isInteger(t.totalDurationMinutes) ||
+            t.totalDurationMinutes + extra > 480
+          ) {
+            return alert(
+              'Praxiszuschlag zwischen 1 und 45 Minuten wählen. Insgesamt sind höchstens 480 Minuten möglich.',
+            );
+          }
+          t.totalDurationMinutes += extra;
+        }
+        if (a === 'sort' && allIdle(draft)) {
+          const now = Date.now();
+          const end = (x) =>
+            scheduled(x, now) + (x.totalDurationMinutes + x.readingMinutes + (x.afterMinutes || 0)) * 60000;
+          draft.tracks.sort((a, b) => end(a) - end(b));
+          index = draft.tracks.indexOf(t);
+        }
+        if (a === 'remove' && t.runtime.status === 'idle' && draft.tracks.length > 1) {
+          draft.tracks.splice(index, 1);
+          index = 0;
+        }
+        if (a.startsWith('aid')) {
+          const name = aids[j];
+          if (t.allowedAids.includes(name)) t.allowedAids = t.allowedAids.filter((x) => x !== name);
+          else t.allowedAids = j ? [...t.allowedAids.filter((x) => x !== aids[0]), name] : [name];
+        }
+        if (a === 'nta') {
+          const label = freeLabels(t)[0];
+          if (label)
+            t.ntaList.push({
+              id: 1 + Math.max(0, ...t.ntaList.map((n) => n.id)),
+              label,
+              value: 15,
+              type: 'minutes',
+              applyToPhase1: false,
+            });
+        }
+        if (a.startsWith('del')) t.ntaList.splice(j, 1);
+        if (a === 'load') return loadDraft(JSON.stringify(templates[selected].data));
+        if (a === 'forget' && confirm('Vorlage löschen?')) {
+          templates.splice(selected, 1);
+          selected = 0;
+          try {
+            localStorage.setItem(templateKey, JSON.stringify(templates));
+          } catch {
+            storageError();
+          }
+        }
+        if (['apply', 'store', 'export'].includes(a)) {
+          if (
+            draft.tracks.some(
+              (t) => t.phase1 && t.phase1.durationMinutes + (t.mediationMinutes || 0) >= t.totalDurationMinutes,
+            )
+          )
+            return alert('Teil 1 und Sprachmittlung müssen zusammen kürzer sein als die Bearbeitungszeit.');
+          const data = configOf(draft),
+            json = JSON.stringify(data, null, 2);
+          try {
+            parseConfig(json);
+          } catch {
+            return alert(
+              'Bitte alle Spuren prüfen. Kurs und Phasenname erforderlich. Ganze Minuten bis 480, Teil 1 kürzer als die Bearbeitung, Zugaben positiv und Bezeichnungen eindeutig.',
+            );
+          }
+          if (a === 'apply') {
+            for (const x of draft.tracks) {
+              const current = room.tracks.find((c) => c.id === x.id && c.runtime.status !== 'idle');
+              if (current) x.runtime = current.runtime;
+            }
+            showWorkspace();
+            room = draft;
+            $('setup').close();
+            render();
+            return;
+          }
+          if (a === 'export') {
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+            link.download = 'klausuruhr.json';
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+            return;
+          }
+          if (!templateName.trim()) return alert('Bitte einen Vorlagennamen eingeben.');
+          const old = templates.findIndex((x) => x.name === templateName);
+          if (old >= 0 && !confirm('Vorlage überschreiben?')) return;
+          selected = old < 0 ? templates.length : old;
+          templates[selected] = { name: templateName, data };
+          try {
+            localStorage.setItem(templateKey, JSON.stringify(templates));
+          } catch {
+            storageError();
+            alert('Vorlage konnte nicht gespeichert werden.');
+          }
+        }
+        drawSetup();
+      }
+      function openSupervision() {
+        let d = document.getElementById('supervision');
+        if (!d) {
+          d = document.createElement('dialog');
+          d.id = 'supervision';
+          d.setAttribute('aria-label', 'Aufsichtswerkzeuge');
+          document.body.append(d);
+        }
+        const opts = room.tracks.map((t, i) => `<option value="${i}">${esc(t.title)}</option>`).join('');
+        d.innerHTML = `<h2>Aufsichtswerkzeuge</h2><p>Keine Namen oder Diagnosen eintragen. Platznummern können über einen Sitzplan zuordenbar sein. Bei Bedarf die Projektion am Gerät unterbrechen.</p><label>Prüfung / Spur<select id="svTrack">${opts}</select></label><div id="svOpen"></div><div class="row"><label>Anonyme Platznummer (1–999)<input id="svSeat" type="number" min="1" max="999" step="1"></label><button type="button" id="svLeave">Abwesenheit beginnen</button></div><h3>Vorkommnis</h3><div class="row"><label>Kategorie<select id="svCat"><option>Technische Störung</option><option>Unterbrechung im Raum</option><option>Material / Aufgabenblatt</option><option>Sonstiges</option></select></label><label>Kurze sachliche Notiz<input id="svNote" maxlength="120"></label><button type="button" id="svIncident">Protokollieren</button></div><h3>Zeitverlängerung</h3><div class="row"><label>Geltung<select id="svScope"><option value="one">Ausgewählte Spur</option><option value="all">Alle aktiven Spuren</option></select></label><label>Minuten<input id="svMinutes" type="number" min="1" max="480" value="5"></label><label>Grund<input id="svReason" maxlength="120"></label><button type="button" id="svExtend">Zeit hinzufügen</button></div><p id="svFeedback" role="status" aria-live="polite"></p><button type="button" id="svClose">Schließen</button>`;
+        const track = () => room.tracks[Number(d.querySelector('#svTrack').value)],
+          validSeat = () => {
+            const n = Number(d.querySelector('#svSeat').value);
+            return Number.isInteger(n) && n >= 1 && n <= 999 ? String(n) : null;
+          };
+        const refresh = () => {
+          const t = track(),
+            open = (t.runtime.absences || []).filter((a) => a.returnedAtMs == null),
+            box = d.querySelector('#svOpen');
+          box.innerHTML = open.length
+            ? '<h3>Offene Abwesenheiten</h3>' +
+              open
+                .map(
+                  (a) =>
+                    `<div class="row"><span>Platz ${esc(a.seat)} · seit ${time(a.leftAtMs)} · ${Math.floor((Date.now() - a.leftAtMs) / 60000)} Min.</span><button type="button" data-return-seat="${esc(a.seat)}">Rückkehr erfassen</button></div>`,
+                )
+                .join('')
+            : '<p>Keine offenen Abwesenheiten.</p>';
+          box
+            .querySelectorAll('[data-return-seat]')
+            .forEach((b) => (b.onclick = () => closeAbsence(track(), b.dataset.returnSeat)));
+        };
+        const closeAbsence = (t, seat) => {
+          const a = [...(t.runtime.absences || [])]
+            .reverse()
+            .find((x) => String(x.seat) === String(seat) && x.returnedAtMs == null);
+          if (!a) return;
+          const at = Date.now();
+          a.returnedAtMs = at;
+          a.durationMinutes = Math.round(((at - a.leftAtMs) / 60000) * 100) / 100;
+          t.runtime.auditLog.push({
+            timestampMs: at,
+            text: `Anonyme Rückkehr · Platz ${seat} · ${a.durationMinutes} Min.`,
+          });
+          render();
+          refresh();
+        };
+        d.querySelector('#svTrack').onchange = refresh;
+        d.querySelector('#svLeave').onclick = () => {
+          const t = track(),
+            seat = validSeat();
+          if (!seat) {
+            d.querySelector('#svFeedback').textContent = 'Platznummer 1 bis 999 eingeben.';
+            return;
+          }
+          const at = Date.now();
+          t.runtime.absences = t.runtime.absences || [];
+          if (t.runtime.absences.some((a) => String(a.seat) === seat && a.returnedAtMs == null)) {
+            d.querySelector('#svFeedback').textContent = 'Für diesen Platz läuft bereits eine Abwesenheit.';
+            return;
+          }
+          t.runtime.absences.push({ seat, leftAtMs: at, returnedAtMs: null });
+          t.runtime.auditLog.push({ timestampMs: at, text: `Anonyme Abwesenheit begonnen · Platz ${seat}` });
+          d.querySelector('#svFeedback').textContent = 'Abwesenheit erfasst.';
+          render();
+          refresh();
+        };
+        d.querySelector('#svIncident').onclick = () => {
+          const t = track(),
+            at = Date.now(),
+            note = d.querySelector('#svNote').value.trim();
+          t.runtime.auditLog.push({
+            timestampMs: at,
+            text: `Vorkommnis · ${d.querySelector('#svCat').value}${note ? ' · ' + note : ''}`,
+          });
+          d.querySelector('#svNote').value = '';
+          d.querySelector('#svFeedback').textContent = 'Vorkommnis protokolliert.';
+          render();
+        };
+        d.querySelector('#svExtend').onclick = () => {
+          const mins = Number(d.querySelector('#svMinutes').value),
+            reason = d.querySelector('#svReason').value.trim(),
+            all = d.querySelector('#svScope').value === 'all',
+            at = Date.now();
+          if (!Number.isInteger(mins) || mins < 1 || mins > 480) {
+            d.querySelector('#svFeedback').textContent = 'Bitte 1 bis 480 ganze Minuten eingeben.';
+            return;
+          }
+          const targets = room.tracks
+            .map((t, i) => ({ t, i }))
+            .filter(({ t }) => t.runtime.startLogged)
+            .filter(({ t }) =>
+              all
+                ? ['reading', 'phase1', 'phase2', 'collecting', 'paused'].includes(t.runtime.status)
+                : t === track() &&
+                  ['reading', 'phase1', 'phase2', 'collecting', 'paused'].includes(t.runtime.status),
+            );
+          if (!targets.length) {
+            d.querySelector('#svFeedback').textContent =
+              'Keine passende aktive Spur. Für geplante, beendete oder noch nicht gestartete Spuren ist keine Verlängerung möglich.';
+            return;
+          }
+          for (const { t, i } of targets) {
+            const updated = ExamEngine.step(t, at, 'extend', mins),
+              last = updated.runtime.auditLog.at(-1);
+            if (last) last.text += reason ? ' · Grund: ' + reason : '';
+            room.tracks[i] = updated;
+          }
+          d.querySelector('#svFeedback').textContent = `${mins} Min. für ${targets.length} Spur(en) hinzugefügt.`;
+          render();
+        };
+        let ticker = setInterval(() => {
+          if (!d.open) {
+            clearInterval(ticker);
+            return;
+          }
+          refresh();
+        }, 1000);
+        d.querySelector('#svClose').onclick = () => {
+          clearInterval(ticker);
+          d.close();
+        };
+        d.addEventListener('close', () => clearInterval(ticker), { once: true });
+        refresh();
+        if (!d.open) d.showModal();
+      }
+      function report(now) {
+        const events = [];
+        const rows = room.tracks
+          .map((t) => {
+            const v = ExamEngine.view(t, now),
+              r = t.runtime;
+            events.push(...(r.auditLog || []).map((e) => ({ ...e, title: t.title })));
+            const started = r.startedAtMs != null,
+              planned = v.start + (t.readingMinutes + t.totalDurationMinutes + (t.afterMinutes || 0)) * 60000;
+            return `<tr><td>${esc(t.title)}<br>${t.totalDurationMinutes} Min. Bearbeitung${t.readingMinutes ? ' + ' + t.readingMinutes + ' Min. Auswahl' : ''}${t.phase1 ? '<br>' + esc(t.phase1.name) + ' · ' + t.phase1.durationMinutes + ' Min.' : ''}${t.mediationMinutes ? '<br>Mediation: ' + esc(t.mediationMinutes) + ' Min.' : ''}${v.nta.map((n, j) => '<br>' + esc(t.ntaList[j].label) + ' +' + n.minutes + ' Min.' + (started ? ' bis ' + time(n.end) : '')).join('')}</td><td>${started ? time(v.start) : t.scheduled ? esc(t.scheduled) : '–'}</td><td>${started ? time(planned) : '–'}</td><td>${r.status === 'finished' ? time(v.end) : started ? 'vsl. ' + time(v.end) : '–'}</td></tr>`;
+          })
+          .join('');
+        const date = Math.min(now, ...room.tracks.map((t) => t.runtime.startedAtMs ?? now));
+        const absences = room.tracks
+          .flatMap((t) =>
+            (t.runtime.absences || []).map(
+              (a) =>
+                `<tr><td>${esc(t.title)}</td><td>${esc(a.seat)}</td><td>${time(a.leftAtMs)}</td><td>${a.returnedAtMs == null ? 'offen' : time(a.returnedAtMs)}</td><td>${a.durationMinutes == null ? '–' : esc(a.durationMinutes + ' Min.')}</td></tr>`,
+            ),
+          )
+          .join('');
+        $('sheet').innerHTML =
+          `<h1>Aufsichtsprotokoll</h1><p>${esc(room.roomTitle)} · ${new Date(date).toLocaleDateString('de-DE')}</p><p>Schule: ______________________________ &nbsp; Raum: ______________________________<br>Fach / Kurs: _________________________ &nbsp; Aufsicht: ___________________________<br>Weitere Aufsicht: _____________________</p><table><thead><tr><th>Kurs und Zeitzugaben</th><th>Start</th><th>Ende geplant</th><th>Ende tatsächlich</th></tr></thead><tbody>${rows}</tbody></table><h3>Anonyme Abwesenheiten</h3><table><thead><tr><th>Kurs</th><th>Platz</th><th>Beginn</th><th>Rückkehr</th><th>Dauer</th></tr></thead><tbody>${absences}</tbody></table><h3>Ereignisse und Störungen</h3><table><thead><tr><th>Uhrzeit</th><th>Kurs</th><th>Ereignis</th></tr></thead><tbody>${events
+            .sort((a, b) => a.timestampMs - b.timestampMs)
+            .map((e) => `<tr><td>${time(e.timestampMs)}</td><td>${esc(e.title)}</td><td>${esc(e.text)}</td></tr>`)
+            .join(
+              '',
+            )}</tbody></table><p class="signature">Ort, Datum: ____________________________ &nbsp; Unterschrift Aufsicht: ____________________________<br>Weitere Unterschrift: ______________________________</p>`;
+      }
+
+      function act(a, i) {
+        if (locked && a !== 'lock') return;
+        if (a === 'lock') {
+          if (locked && !confirm('Bedienung wieder freigeben?')) return;
+          locked = !locked;
+          document.body.classList.toggle('locked', locked);
+          render();
+          return;
+        }
+        if (a === 'help') return $('help').showModal();
+        if (welcome && ['paper', 'toggle', 'lock'].includes(a)) return;
+        if (a === 'supervise') return openSupervision();
+        if (a === 'mono') {
+          room.theme = room.theme === 'mono' ? 'light' : 'mono';
+          render();
+          return;
+        }
+        if (a.startsWith('quick')) return openSetup(0, +a.slice(5));
+        if (a === 'templates') {
+          openSetup();
+          $('setupTemplates').open = true;
+          $('setupTemplates').scrollIntoView();
+          return;
+        }
+        if (a === 'close') {
+          document.querySelector('dialog[open]').close();
+          return;
+        }
+        if ($('setup').open) {
+          if (a === 'setup') $('setup').close();
+          else manage(a);
+          return;
+        }
+        if (a === 'edit' || a === 'setup') return openSetup(i || 0);
+        if (a === 'paper') {
+          render();
+          report(Date.now());
+          $('paper').showModal();
+          return;
+        }
+        if (a === 'print') {
+          render();
+          report(Date.now());
+          window.print();
+          return;
+        }
+        if (a === 'full') {
+          const f = document.fullscreenElement
+            ? document.exitFullscreen()
+            : document.documentElement.requestFullscreen?.();
+          f?.catch(() => alert('Vollbild ist in diesem Browser nicht verfügbar.'));
+          return;
+        }
+        if (a === 'project') document.body.classList.toggle('projection');
+        if (a === 'theme') room.theme = room.theme === 'dark' ? 'light' : 'dark';
+        if (a === 'reset' && confirm('Alle Zeiten und Protokolle löschen? Die Einstellungen bleiben erhalten.')) {
+          room.tracks.forEach((t) => (t.runtime = ExamEngine.init()));
+          $('paper').querySelector('input').value = '';
+          $('sheet').replaceChildren();
+        }
+        if (a === 'toggle') {
+          a = room.tracks.some(live) ? 'pause' : 'resume';
+          if (a === 'pause' && !confirm('Alle laufenden Prüfungen pausieren?')) return;
+        }
+        const now = Date.now();
+        if (
+          ['begin', 'start'].includes(a) &&
+          room.tracks.some(
+            (t, j) =>
+              (i == null || i === j) &&
+              t.runtime.status === 'idle' &&
+              new Date(scheduled(t, now)).toDateString() !== new Date(now).toDateString(),
+          ) &&
+          !confirm('Mindestens eine Startzeit liegt heute bereits zurück. Für morgen planen?')
+        )
+          return;
+        room.tracks = room.tracks.map((t, j) => {
+          if (i != null && j !== i) return t;
+          if (a === 'cancel' && t.runtime.startedAtMs > now) return { ...t, runtime: ExamEngine.init() };
+          if (a === 'begin' || a === 'start') return ExamEngine.step(t, now, 'start', scheduled(t, now));
+          if (a === 'one' || a === 'five') return ExamEngine.step(t, now, 'extend', a === 'one' ? 1 : 5);
+          const [action, group] = a.split(':');
+          return ExamEngine.step(t, now, action, group == null ? undefined : Number(group));
+        });
+        render();
+      }
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-act]');
+        if (b && !b.disabled) act(b.dataset.act, b.closest('article') ? +b.closest('article').dataset.i : null);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (
+          e.repeat ||
+          e.altKey ||
+          e.ctrlKey ||
+          e.metaKey ||
+          e.target.matches('input,textarea,select,[contenteditable]') ||
+          $('paper').open ||
+          $('help').open ||
+          $('supervision')?.open
+        )
+          return;
+        const a = { f: 'full', h: 'setup', d: 'theme', t: 'theme', p: 'paper', l: 'lock', ' ': 'toggle' }[
+          e.key.toLowerCase()
+        ];
+        if (
+          !a ||
+          (locked && a !== 'lock') ||
+          ($('setup').open && a !== 'setup') ||
+          (e.key === ' ' && e.target.closest('button'))
+        )
+          return;
+        e.preventDefault();
+        act(a);
+      });
+      document.addEventListener('visibilitychange', render);
+      window.addEventListener('beforeprint', () => {
+        render();
+        report(Date.now());
+      });
+      render();
+      setInterval(render, 250);
+    </script>
+  </body></html
+>

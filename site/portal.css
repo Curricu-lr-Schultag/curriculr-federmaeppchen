@@ -49,3 +49,66 @@ h2 { font: var(--cl-text-heading); margin: var(--cl-space-8) 0 var(--cl-space-3)
   .page { padding: 0; }
   body { min-height: 0; display: block; }
 }
+
+@media screen and (min-width: 640px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media screen and (min-width: 1220px) {
+  .page:not(.page--doc) { max-width: 1330px; }
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.cl-header__actions { flex-wrap: wrap; }
+
+/* Der Schalter kehrt die Gerätewahl ohne Skript oder Speicher um. */
+.theme-toggle { position: relative; }
+.theme-toggle span { display: flex; align-items: center; gap: 8px; }
+.theme-toggle input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+.theme-toggle:focus-within { outline: 2px solid var(--cl-marine-500); }
+@media (prefers-color-scheme: light) {
+  :root:has(#theme:checked) {
+  color-scheme: dark;
+  --cl-marine-800: #80A3BE;
+  --cl-marine-700: #9DBAD0;
+  --cl-marine-500: #B5CBDC;
+  --cl-marine-100: #12324A;
+  --cl-gold-100:   #3A2F12;
+  --cl-ink-900:  #ECEBE8;
+  --cl-ink-500:  #AEABA5;
+  --cl-line:     #343436;
+  --cl-border:   #7A7A80;
+  --cl-bg:       #19191A;
+  --cl-surface:  #212122;
+  --cl-on-primary: #001F35;
+  --cl-success: #4ACB9B;
+  --cl-warning: #F0A35E;
+  --cl-danger:  #F2867A;
+  --cl-success-bg: #12302A;
+  --cl-warning-bg: #3A2A12;
+  --cl-danger-bg:  #3A1A18;
+  }
+  :root:has(#theme:checked) .light-logo, :root:not(:has(#theme:checked)) .dark-logo { display: none; }
+}
+@media (prefers-color-scheme: dark) {
+  :root:has(#theme:checked) {
+    color-scheme: light;
+  --cl-marine-800: #00345C;
+  --cl-marine-700: #00467D;
+  --cl-marine-500: #0058A0;
+  --cl-marine-100: #E6F4FF;
+  --cl-gold-100:   #FFF8E1;
+  --cl-ink-900:  #111827;
+  --cl-ink-500:  #4B5563;
+  --cl-line:     #E2E8F0;
+  --cl-border:   #8A919C;
+  --cl-bg:       #F3F5F9;
+  --cl-surface:  #FFFFFF;
+  --cl-on-primary: #FFFFFF;
+  --cl-success: #047857;
+  --cl-warning: #B45309;
+  --cl-danger:  #B42318;
+  --cl-success-bg: #ECFDF5;
+  --cl-warning-bg: #FFF8E6;
+  --cl-danger-bg:  #FEF2F2;
+  }
+  :root:has(#theme:checked) .dark-logo, :root:not(:has(#theme:checked)) .light-logo { display: none; }
+}

@@ -4,11 +4,11 @@ Eine Übersichtsseite mit Kacheln, über die Lehrkräfte die Werkzeuge der Curri
 
 ![Lizenz](https://img.shields.io/badge/Lizenz-MPL--2.0-blue)
 
-![Übersichtsseite mit zwei Kacheln](docs/anleitung/bilder/uebersicht.png)
+![Übersichtsseite mit vier Kacheln](docs/anleitung/bilder/uebersicht.png)
 
 ## Funktionen
 - Eine Adresse für alle Werkzeuge
-- Helles und dunkles Erscheinungsbild nach Geräteeinstellung
+- Helles und dunkles Erscheinungsbild nach Geräteeinstellung mit manuellem Umschalter
 - Dezente Bewegung, abschaltbar über „Bewegung reduzieren“ im Gerät
 - Keine Anmeldung, kein Tracking, keine externen Dienste
 
@@ -17,7 +17,7 @@ Kollegien, die die Werkzeuge über IServ oder die Schulhomepage erreichen möcht
 
 ## Installation
 Die Seite wird über GitHub Pages ausgeliefert. Anschließend verlinkt die Schule die Adresse in IServ.
-Die Kacheln erwarten die Werkzeuge als Nachbarn derselben Adresse (`../curriculr-rubriken/`, `../curriculr-promptgenerator/`, `../curriculr-notenschluessel/`).
+Die Klausuruhr wird aus dem Release v0.1.0 direkt mitgeliefert. Die Kacheln verwenden folgende Pfade (`../curriculr-rubriken/`, `../curriculr-promptgenerator/`, `../curriculr-notenschluessel/`, `klausuruhr.html`).
 
 ## Datenschutz
 **Datenklasse 0:** keine personenbezogenen Daten. Einzelheiten stehen in [DATENSCHUTZ.md](DATENSCHUTZ.md).

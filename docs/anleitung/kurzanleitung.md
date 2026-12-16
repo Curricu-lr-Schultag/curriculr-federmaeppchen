@@ -7,6 +7,6 @@
 5. Oben auf **Übersicht** wählen, um zurückzukehren.
 
 ## Drei Tipps
-- Die Werkzeuge speichern keine Eingaben.
+- Die Klausuruhr speichert Sitzungen und Vorlagen lokal. Nach dem Druck die Sitzung zurücksetzen und Vorlagen bei Bedarf löschen.
 - Keine Namen von Schülerinnen und Schülern eingeben.
 - Auf dem iPad: **Teilen → Zum Home-Bildschirm**.
