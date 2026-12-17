@@ -15,23 +15,22 @@
 <body class="cl-root">
   <a class="skip-link cl-no-print" href="#inhalt">Zum Inhalt springen</a>
 
-  <header class="cl-header">
+  <header class="cl-header family-header">
     <span class="brand">
       <img class="light-logo" src="logo/curriculr-logo-auf-hell.svg" alt="Curricu:lr" width="220" height="40">
       <img class="dark-logo" src="logo/curriculr-logo-auf-dunkel.svg" alt="Curricu:lr" width="220" height="40">
       <span class="cl-header__product">Federmäppchen</span>
     </span>
-    <div class="cl-header__actions cl-no-print">
-      <a class="cl-button cl-button--quiet" href="./"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Übersicht</a>
-      <label class="theme-control" for="theme" hidden>
-        Farbschema
-        <select id="theme" class="cl-input">
-          <option value="">System</option>
-          <option value="light">Hell</option>
-          <option value="dark">Dunkel</option>
-        </select>
-      </label>
-      <a class="cl-button cl-button--quiet" href="hilfe.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2l-2 2v1m0 2v2"/></svg>Hilfe</a>
+    <div class="cl-header__actions family-actions cl-no-print">
+      <a class="cl-button cl-button--quiet" href="./" title="Zurück zur Übersicht" aria-label="Übersicht"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Übersicht</a>
+      <button type="button" class="cl-button cl-button--quiet" id="theme" title="Farbschema wechseln" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+          <g><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></g>
+        </svg>
+        <span></span>
+      </button>
+      <a class="cl-button cl-button--quiet" href="hilfe.html" title="Hilfe" aria-label="Hilfe"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2l-2 2v1m0 2v2"/></svg>Hilfe</a>
     </div>
   </header>
 

@@ -14,6 +14,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) · [Semantic Ve
 - Die Hilfeseiten und Handreichungen beschreiben alle fünf Werkzeuge und den Umgang mit zuordenbaren Daten.
 
 ### Behoben
+- Die Kopfzeilen zeigen wieder Symbole für Übersicht, Farbwechsel und Hilfe. Der Sitzplanrechner bündelt die Projektaktionen in einer eigenen Leiste.
 - Die Klausuruhr führt unter dem jeweiligen Bereitstellungspfad zur Übersicht zurück.
 
 ## [0.4.0] – 2026-12-17
