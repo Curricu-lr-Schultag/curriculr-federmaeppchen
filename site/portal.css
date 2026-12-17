@@ -33,6 +33,7 @@ h2 { font: var(--cl-text-heading); margin: var(--cl-space-8) 0 var(--cl-space-3)
 .tile__icon { flex: none; padding: var(--cl-space-3); border-radius: var(--cl-radius-md); background: var(--cl-marine-100); color: var(--cl-marine-800); }
 .tile__title { display: block; font: var(--cl-text-heading); }
 .tile__text { display: block; color: var(--cl-ink-500); }
+.tile__beta { margin-left: var(--cl-space-2); vertical-align: middle; }
 .tile__note { display: block; margin-top: var(--cl-space-2); font: var(--cl-text-label); color: var(--cl-ink-900); }
 
 .tutorial { max-width: 960px; margin-block-start: var(--cl-space-8); border: 1px solid var(--cl-line); border-radius: var(--cl-radius-md); background: var(--cl-surface); }

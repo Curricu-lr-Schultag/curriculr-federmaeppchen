@@ -20,7 +20,7 @@ Das Federmäppchen selbst speichert nichts.
 ## Sitzplanrechner
 Der Sitzplanrechner verarbeitet Klassendaten und Regeln im Arbeitsspeicher. Die App sendet keine Projektdaten an einen Server. Erst ein gewählter Export erstellt eine lokale JSON-Datei. Diese lässt sich mit einem Passwort verschlüsseln.
 
-Auf GitHub Pages nur mit Übungsdaten oder nicht zuordenbaren Nummern arbeiten. Sobald Namen, zuordenbare Kürzel oder andere zuordenbare Klassendaten verarbeitet werden, gilt Datenklasse 2. Dafür sind ausdrückliche Freigabe und Schul-Infrastruktur erforderlich.
+Klarnamen lassen sich erst nach einer ausdrücklichen Bestätigung im Rechner eingeben (Stufe 2). Damit gilt Datenklasse 2. Klarnamen nur auf dienstlich zugelassenen Geräten verwenden. Der Rechner speichert nichts automatisch im Browser und baut keine Verbindungen nach außen auf. Für den Einsatz mit Klarnamen ist die Schule verantwortlich.
 
 ## Alles löschen
 Das Federmäppchen selbst speichert keine Daten. Im Sitzplanrechner löscht **Sitzung leeren** die Arbeitsdaten. Bereits exportierte Dateien und Ausdrucke getrennt löschen oder vernichten.

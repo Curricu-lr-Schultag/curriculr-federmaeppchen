@@ -9,7 +9,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) · [Semantic Ve
 ### Neu
 - Die Kachel Sitzplanrechner öffnet die enthaltene Einzeldatei zum Berechnen und Drucken regelbasierter Sitzpläne.
 - Das Erklärvideo ist über eine ausklappbare Leiste erreichbar und wird erst beim Start der Wiedergabe geladen. Video und Sprecherstimme sind als KI-generiert gekennzeichnet.
-- Kachel und Hilfeseite weisen darauf hin, im Sitzplanrechner nur Übungsdaten oder nicht zuordenbare Nummern einzugeben.
+- Kachel und Hilfeseite erklären, dass Klarnamen im Sitzplanrechner erst nach einer Bestätigung möglich sind und nicht gespeichert werden.
+- Sitzplanrechner und Klausuruhr tragen auf ihren Kacheln den Hinweis „Beta“.
+- Neues Vorschaubild für den Sitzplanrechner.
 
 ## [0.3.0] – 2026-12-16
 
