@@ -46,7 +46,13 @@ test('index.html: je eine Kachel pro Werkzeug', () => {
 
 test('Sitzplanrechner: Kachel und eigenständige Offline-Datei', () => {
   const overview = readFileSync(join(site, 'index.html'), 'utf8');
-  assert.match(overview, /<a href="sitzplan\.html">\s*<img[^>]*src="img\/sitzplan\.jpg"[^>]*width="1200" height="750"/);
+  assert.match(overview, /<a href="sitzplan\.html">\s*<img[^>]*src="img\/sitzplan\.jpg"[^>]*width="1600" height="900"/);
+
+  assert.match(overview, /class="tile__note">[^<]*Klarnamen erst nach Bestätigung/);
+  assert.match(readFileSync(join(site, 'hilfe.html'), 'utf8'), /Klarnamen lassen sich erst nach einer Bestätigung/);
+  for (const name of ['Klausuruhr', 'Sitzplanrechner']) {
+    assert.match(overview, new RegExp(`tile__title">${name} <span class="cl-chip tile__beta">Beta</span>`), name);
+  }
 
   const html = readFileSync(join(site, 'sitzplan.html'), 'utf8');
   assert.match(html, /<title>[^<]*Sitzplanrechner/);
