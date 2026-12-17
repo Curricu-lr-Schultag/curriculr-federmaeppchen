@@ -28,6 +28,8 @@ Die Übersicht gehört zur Curricu:lr-Datenklasse 0. Für die Werkzeuge ist ents
 ## Entwicklung
 Keine Zusatzprogramme nötig. `npm test` prüft Verweise und Version. Alles Veröffentlichte liegt in `site/`.
 
+Die optionale Sichtprüfung setzt Chromium und ein für Node erreichbares `@playwright/test` voraus. Bei lokal unter `http://127.0.0.1:8080/` bereitgestelltem Verzeichnis `site/` prüft `node scripts/check-headers.cjs http://127.0.0.1:8080/ /tmp/kopfzeilen` alle fünf Kopfzeilen in Hell und Dunkel bei fünf Breiten. Der letzte Parameter gibt das optionale Ziel für Screenshots an.
+
 Für ein neues Werkzeug in `site/index.html` eine Kachel ergänzen, das Vorschaubild in `site/img/` ablegen und das Ziel in `tests/site.test.js` aufnehmen. Einsatz und Datenverarbeitung auch in Hilfe und Datenschutzhinweisen ergänzen.
 
 ## Lizenz

@@ -132,3 +132,19 @@ test('index.html: Erklärvideo lädt ausdrücklich erst nach dem Klick', () => {
   tutorial.toggle();
   assert.equal(pauses, 1);
 });
+
+test('Alle Kopfzeilen haben dieselbe Aktionsleiste ohne Auswahlmenü', () => {
+  for (const name of ['index', 'hilfe', 'datenschutz', 'klausuruhr', 'sitzplan']) {
+    const html = readFileSync(join(site, name + '.html'), 'utf8');
+    assert.match(html, /family-header/, name);
+    assert.match(html, /family-actions/, name);
+    if (name === 'sitzplan') continue; // Das React-Markup prüft scripts/check-headers.cjs.
+    const header = html.match(/<header[\s\S]*?<\/header>/)[0];
+    assert.doesNotMatch(header, /<select/);
+    if (name !== 'klausuruhr') {
+      assert.match(header, /<button[^>]+id="theme"[\s\S]*?<svg/);
+      if (name !== 'index') assert.match(header, /href="\.\/"[^>]*><svg/);
+      if (name !== 'hilfe') assert.match(header, /href="hilfe.html"[^>]*><svg/);
+    }
+  }
+});

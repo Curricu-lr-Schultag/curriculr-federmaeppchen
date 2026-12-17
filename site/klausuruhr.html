@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-gWTRkG2qvlOJ07KhIK4/EMrSm2BgEabvd4DBCCvzkZg=' 'sha256-XH+/4SGXVRw5HKh7sJDCeGwWY9MA212WWfb0S6l/nw4='; style-src 'unsafe-inline'; img-src data:"
+      content="default-src 'none'; script-src 'sha256-gWTRkG2qvlOJ07KhIK4/EMrSm2BgEabvd4DBCCvzkZg=' 'sha256-4K2fWyYV81D+H/U1OG/E2TxkQDXie8pSP1u8L1iunW8='; style-src 'unsafe-inline'; img-src data:"
     />
     <title>Curricu:lr Klausuruhr</title>
     <!-- Curricu:lr logos from curriculr-notenschluessel, MPL 2.0 https://mozilla.org/MPL/2.0/ -->
@@ -1223,10 +1223,84 @@
           grid-template-columns: 1fr;
         }
       }
+      /* Gleiche Kopfzeile in Portal und eigenständigen Offline-Dateien. */
+      [data-theme="dark"] header.family-header {
+        --cl-surface: #212122;
+        --cl-line: #343436;
+        --cl-marine-800: #80a3be;
+        --cl-marine-100: #12324a;
+      }
+      header.family-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 3vw;
+        background: var(--cl-surface);
+        border-bottom: 1px solid var(--cl-line);
+        color: var(--cl-marine-800);
+      }
+      .family-header .brand { display: flex; align-items: center; gap: 16px; }
+      .family-header .brand img {
+        width: 176px;
+        height: 32px;
+        margin-inline: -38px;
+        clip-path: inset(0 22%);
+      }
+      .family-header .brand svg { width: 100px; height: 32px; }
+      .family-header .brand > :is(span, h1) {
+        font: 700 20px/28px system-ui, sans-serif;
+        letter-spacing: -.5px;
+        color: var(--cl-marine-800);
+        padding-left: 16px;
+        border-left: 1px solid var(--cl-line);
+      }
+      .family-header .family-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        width: auto;
+        margin-left: auto;
+      }
+      .family-header .family-actions :is(a, button):not([hidden]) {
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 8px;
+        color: var(--cl-marine-800);
+        background: transparent;
+        text-decoration: none;
+        font: 600 14px/20px system-ui, sans-serif;
+        cursor: pointer;
+      }
+      .family-header .family-actions :is(a, button):not([hidden]):hover {
+        background: var(--cl-marine-100, var(--wash));
+      }
+      .family-header .family-actions svg { width: 18px; height: 18px; stroke-width: 1.75; }
+      @media (max-width: 740px) {
+        .family-header .family-actions :is(a, button):not([hidden]) {
+          width: 44px;
+          padding: 0;
+          gap: 0;
+          font-size: 0;
+        }
+        .family-header .brand { gap: 8px; }
+        .family-header .brand > :is(span, h1) { font-size: 17px; padding-left: 8px; }
+      }
+      @media (max-width: 450px) {
+        header.family-header { flex-direction: column; gap: 2px; padding-block: 6px; }
+        .family-header .family-actions { margin-inline: auto; }
+      }
     </style></head
   >
   <body>
-    <header
+    <header class="family-header"
       ><div class="brand">
         <svg
           class="day"
@@ -1277,7 +1351,7 @@
           />
         </svg>
         <span>Klausuruhr</span></div
-      ><nav id="nav"></nav
+      ><nav id="nav" class="family-actions"></nav
     ></header>
     <main>
       <section id="intro"></section>
@@ -3040,7 +3114,7 @@
         const hub =
           location.protocol === 'file:'
             ? ''
-            : `<a href="./" title="Zurück zur Übersicht">${icon('grid')}Übersicht</a>`;
+            : `<a href="./" title="Zurück zur Übersicht" aria-label="Übersicht">${icon('grid')}Übersicht</a>`;
         update(
           'nav',
           hub + btn('theme', dark ? 'Hell' : 'Dunkel', dark ? 'sun' : 'theme') + btn('help', 'Hilfe', 'help'),

@@ -1,29 +1,37 @@
 (() => {
   const key = 'curriculr-federmaeppchen:theme';
   const root = document.documentElement;
+  const system = matchMedia('(prefers-color-scheme: dark)');
 
   try {
-    const savedTheme = sessionStorage.getItem(key);
-    if (savedTheme === 'light' || savedTheme === 'dark') root.dataset.theme = savedTheme;
+    const saved = sessionStorage.getItem(key);
+    if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
   } catch {
-    // When storage is unavailable, the current page can still change its scheme.
+    // Ohne Sitzungsspeicher gilt die Handwahl bis zum Seitenwechsel.
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const select = document.querySelector('#theme');
-    select.value = root.dataset.theme ?? '';
-    select.closest('label').hidden = false;
-
-    select.addEventListener('change', () => {
-      const theme = select.value;
-      if (theme) root.dataset.theme = theme;
-      else delete root.dataset.theme;
+    const button = document.querySelector('#theme');
+    const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : system.matches;
+    function render() {
+      const isDark = dark();
+      const label = isDark ? 'Hell' : 'Dunkel';
+      button.querySelector('svg > path').style.display = isDark ? 'none' : '';
+      button.querySelector('svg > g').style.display = isDark ? '' : 'none';
+      button.querySelector('span').textContent = label;
+      button.setAttribute('aria-label', label);
+      button.hidden = false;
+    }
+    button.addEventListener('click', () => {
+      root.dataset.theme = dark() ? 'light' : 'dark';
+      render();
       try {
-        if (theme) sessionStorage.setItem(key, theme);
-        else sessionStorage.removeItem(key);
+        sessionStorage.setItem(key, root.dataset.theme);
       } catch {
-        // The freshly applied selection lasts until this page is left.
+        // Lokales Umschalten funktioniert auch bei gesperrtem Speicher.
       }
     });
+    system.addEventListener('change', render);
+    render();
   });
 })();
