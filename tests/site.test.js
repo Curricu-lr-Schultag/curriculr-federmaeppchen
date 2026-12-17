@@ -38,7 +38,7 @@ for (const name of readdirSync(site).filter((f) => f.endsWith('.html'))) {
     for (const [, ref] of html.matchAll(/(?:href|src|srcset)="([^"]+)"/g)) {
       if (ref.startsWith('#') || ref === './' || (ref.startsWith('../') && TOOLS.includes(ref))) continue;
       assert.ok(!/^[a-z]+:|^\/\//i.test(ref), `externe Adresse: ${ref}`);
-      assert.ok(existsSync(join(site, ref)), `Datei fehlt: ${ref}`);
+      assert.ok(existsSync(join(site, ref.split(/[?#]/, 1)[0])), `Datei fehlt: ${ref}`);
     }
   });
 }
@@ -83,27 +83,28 @@ test('index.html: Erklärvideo lädt ausdrücklich erst nach dem Klick', () => {
   const [, script] = html.match(/<script>([\s\S]*?)<\/script>/);
   const hash = createHash('sha256').update(script).digest('base64');
   assert.ok(html.includes(`script-src 'sha256-${hash}'`));
-  const track = { track: {}, addEventListener() {} };
-  const tracks = { content: { cloneNode: () => ({ querySelector: () => track }) } };
-  const chapter = { options: [], addEventListener() {} };
-  assert.match(html, /<template id="tutorial-tracks">[\s\S]*kind="subtitles"[\s\S]*kind="chapters"[\s\S]*<\/template>/);
-  for (const name of ['untertitel', 'kapitel']) {
-    const vtt = readFileSync(join(site, 'media', name + '.vtt'), 'utf8');
-    assert.match(vtt, /^WEBVTT/);
-    assert.equal(vtt.split(' --> ').length - 1, name === 'kapitel' ? 6 : 122);
-  }
+  const [, cueData] = html.match(/<template id="tutorial-subtitles">([\s\S]*?)<\/template>/);
+  const cues = JSON.parse(cueData);
+  assert.ok(cues.some(([, , text]) => text.includes('Sitzplanrechner')));
+  const [, sitzplanStart] = html.match(/<option value="([\d.]+)">Sitzplanrechner<\/option>/);
+  const chapter = { value: '', addEventListener(event, callback) { this[event] = callback; } };
+  const navigation = { hidden: true };
   let requests = 0;
   let starts = 0;
   let pauses = 0;
   const play = {
-    href: 'media/federmaeppchen-erklaert.mp4',
+    href: 'media/federmaeppchen-erklaert.mp4?v=sitzplan',
     addEventListener(event, callback) { this[event] = callback; },
     focus() {},
   };
   const player = {
     hidden: true,
-    querySelector() { return this.tracks; },
-    append(fragment) { this.tracks = fragment; },
+    textTracks: [],
+    addTextTrack(kind, label, language) {
+      const track = { kind, label, language, cues: [], addCue(cue) { this.cues.push(cue); } };
+      this.textTracks.push(track);
+      return track;
+    },
     set src(value) { assert.equal(value, play.href); requests++; },
     addEventListener(event, callback) { this[event] = callback; },
     play() { starts++; return Promise.resolve(); },
@@ -114,20 +115,31 @@ test('index.html: Erklärvideo lädt ausdrücklich erst nach dem Klick', () => {
   const tutorial = {
     open: false,
     querySelector(selector) {
-      return { '#tutorial-tracks': tracks, '#tutorial-navigation': {}, '#tutorial-chapter': chapter, '#tutorial-play': play, '#tutorial-player': player, '#tutorial-fehler': error }[selector];
+      return { '#tutorial-subtitles': { content: { textContent: cueData } }, '#tutorial-navigation': navigation, '#tutorial-chapter': chapter, '#tutorial-play': play, '#tutorial-player': player, '#tutorial-fehler': error }[selector];
     },
     addEventListener(event, callback) { this[event] = callback; },
   };
-  runInNewContext(script, { document: { querySelector: () => tutorial } });
+  class VTTCue {
+    constructor(startTime, endTime, text) { Object.assign(this, { startTime, endTime, text }); }
+  }
+  runInNewContext(script, { document: { querySelector: () => tutorial }, VTTCue });
   tutorial.open = true;
   tutorial.toggle();
   assert.equal(requests, 0);
-  assert.equal(player.tracks, undefined);
+  assert.equal(player.textTracks.length, 0);
+  assert.equal(navigation.hidden, true);
   play.click({ preventDefault() {} });
   assert.equal(requests, 1);
-  assert.ok(player.tracks);
   assert.equal(starts, 1);
   assert.equal(player.hidden, false);
+  player.loadedmetadata();
+  player.loadedmetadata();
+  assert.equal(navigation.hidden, false);
+  assert.equal(player.textTracks.length, 1);
+  assert.equal(player.textTracks[0].cues.length, cues.length);
+  chapter.value = sitzplanStart;
+  chapter.change();
+  assert.equal(player.currentTime, Number(sitzplanStart));
   tutorial.open = false;
   tutorial.toggle();
   assert.equal(pauses, 1);
