@@ -90,8 +90,15 @@ test('index.html: Erklärvideo lädt ausdrücklich erst nach dem Klick', () => {
   for (const name of ['untertitel', 'kapitel']) {
     const vtt = readFileSync(join(site, 'media', name + '.vtt'), 'utf8');
     assert.match(vtt, /^WEBVTT/);
-    assert.equal(vtt.split(' --> ').length - 1, name === 'kapitel' ? 6 : 122);
+    assert.equal(vtt.split(' --> ').length - 1, name === 'kapitel' ? 7 : 139);
   }
+  const chapters = readFileSync(join(site, 'media', 'kapitel.vtt'), 'utf8');
+  const subtitles = readFileSync(join(site, 'media', 'untertitel.vtt'), 'utf8');
+  assert.match(chapters, /00:05:50\.500 --> 00:06:54\.000\nSitzplanrechner/);
+  assert.match(subtitles, /Öffnet den Sitzplanrechner/);
+  assert.doesNotMatch(subtitles, /vier Kacheln/);
+  assert.match(html, /7:04 Minuten/);
+  assert.doesNotMatch(html, /kam später hinzu/);
   let requests = 0;
   let starts = 0;
   let pauses = 0;
