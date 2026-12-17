@@ -1,18 +1,20 @@
 # Fremde Bestandteile
 
-| Bestandteil | Ordner | Lizenz | Quelle |
+| Bestandteil | Pfad | Lizenz oder Nutzungsangabe | Quelle |
 |---|---|---|---|
 | Inter (Rasmus Andersson) | `site/fonts/` (Lizenztext: `site/fonts/OFL.txt`) | SIL Open Font License 1.1 | https://rsms.me/inter/ |
 | Lucide Icons | `site/index.html` | ISC, Teile aus Feather unter MIT | https://lucide.dev |
-| Kachelbilder Rubriken und Promptgenerator | `site/img/rubriken.jpg`, `site/img/promptgenerator.jpg` | eigene Werke, mit KI (Google Nano Banana) erzeugt und zugeschnitten; CC BY 4.0 | – |
+| Kachelbilder Rubriken und Promptgenerator | `site/img/rubriken.jpg`, `site/img/promptgenerator.jpg` | mit KI (Google Nano Banana) erzeugt und für die Übersicht zugeschnitten | – |
 | Kachelbild Notenschlüssel | `site/img/notenschluessel.jpg` | für die Verwendung im Federmäppchen bereitgestellt | Projektbetreiber |
-| Kachelbild Klausuruhr | `site/img/klausuruhr.jpg` | für die Verwendung im Federmäppchen bereitgestellt | Projektbetreiber |
+| Kachelbild Klausuruhr | `site/img/klausuruhr.jpg` | für die Verwendung im Federmäppchen bereitgestellt und auf 1200 × 750 Pixel verkleinert | Projektbetreiber |
+| Untertitel und Kapitel | `site/media/untertitel.vtt`, `site/media/kapitel.vtt` | Aus den vorhandenen Spuren des Erklärvideos als WebVTT übernommen | Federmäppchen |
+| Erklärvideo | `site/media/federmaeppchen-erklaert.mp4` | KI-generiertes Video mit KI-generierter Sprecherstimme | Federmäppchen |
 | Sitzplanrechner | `site/sitzplan.html` | MPL-2.0 | Projektbetreiber |
 | React, React DOM, Scheduler | `site/sitzplan.html` | MIT | https://github.com/facebook/react |
 | Lucide React | `site/sitzplan.html` | ISC, Teile aus Feather unter MIT | https://lucide.dev |
 | Zod | `site/sitzplan.html` | MIT | https://github.com/colinhacks/zod |
-| Kachelbild Sitzplanrechner | `site/img/sitzplan.jpg` | Bildschirmfoto des Sitzplanrechners | Projektbetreiber |
-| Logo in zwei Varianten und Symbol des Federmäppchens | `site/logo/federmaeppchen-*.png` | für das Federmäppchen bereitgestellt, von der allgemeinen Bildlizenz ausgenommen | Projektbetreiber |
+| Kachelbild Sitzplanrechner | `site/img/sitzplan.jpg` | Illustration mit neutralen Platznummern für die Übersicht | Projektbetreiber |
+| Curricu:lr-Familienlogo und Symbol | `site/logo/curriculr-logo-auf-hell.svg`, `site/logo/curriculr-logo-auf-dunkel.svg`, `site/logo/curriculr-icon.svg` | von der allgemeinen Bildlizenz ausgenommen | Curricu:lr-Designsystem |
 
 ## Lucide (ISC)
 Copyright (c) Lucide Icons and Contributors

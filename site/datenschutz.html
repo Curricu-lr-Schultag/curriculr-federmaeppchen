@@ -3,54 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Curricu:lr Federmäppchen – Datenschutz</title>
-  <link rel="icon" type="image/png" href="logo/federmaeppchen-icon.png">
+  <link rel="icon" type="image/svg+xml" href="logo/curriculr-icon.svg">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="design/curriculr-tokens.css">
   <link rel="stylesheet" href="design/curriculr-ui.css">
   <link rel="stylesheet" href="portal.css">
   <link rel="stylesheet" href="design/curriculr-print.css" media="print">
 </head>
 <body class="cl-root">
+  <a class="skip-link cl-no-print" href="#inhalt">Zum Inhalt springen</a>
+
   <header class="cl-header">
     <span class="brand">
-      <img class="light-logo" src="logo/federmaeppchen-hell.png" alt="Curricu:lr Federmäppchen" width="1600" height="640">
-      <img class="dark-logo" src="logo/federmaeppchen-dunkel.png" alt="Curricu:lr Federmäppchen" width="1600" height="640">
+      <img class="light-logo" src="logo/curriculr-logo-auf-hell.svg" alt="Curricu:lr" width="220" height="40">
+      <img class="dark-logo" src="logo/curriculr-logo-auf-dunkel.svg" alt="Curricu:lr" width="220" height="40">
+      <span class="cl-header__product">Federmäppchen</span>
     </span>
     <div class="cl-header__actions cl-no-print">
       <a class="cl-button cl-button--quiet" href="./"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Übersicht</a>
-      <label class="cl-button cl-button--quiet theme-toggle">
-        <input type="checkbox" id="theme" aria-label="Farbschema umschalten">
-        <span class="light-logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>Dunkel</span>
-        <span class="dark-logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>Hell</span>
+      <label class="theme-control" for="theme" hidden>
+        Farbschema
+        <select id="theme" class="cl-input">
+          <option value="">System</option>
+          <option value="light">Hell</option>
+          <option value="dark">Dunkel</option>
+        </select>
       </label>
       <a class="cl-button cl-button--quiet" href="hilfe.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2l-2 2v1m0 2v2"/></svg>Hilfe</a>
     </div>
   </header>
 
-  <main class="page page--doc">
+  <main id="inhalt" class="page page--doc" tabindex="-1">
     <h1>Datenschutz</h1>
-    <p><strong>Datenklasse 0:</strong> Die Übersicht verarbeitet keine personenbezogenen Daten. Es gibt keine Anmeldung, kein Tracking und keine Cookies.</p>
+    <h2>Übersicht und Hosting</h2>
+    <p>Die Übersicht hat im Curricu:lr-Datenklassenmodell Stufe 0. Sie bietet keine Eingabefelder für personenbezogene Arbeitsdaten und verwendet keine Anmeldung, Cookies oder Tracking. Die öffentliche Projektseite liegt bei GitHub Pages (GitHub, Inc., USA). Bei einer schuleigenen Kopie gilt die Hosting-Konfiguration der Schule. Beim Abruf erhält der jeweilige Webhost technische Verbindungsdaten wie die IP-Adresse und Browserangaben. Schriften, Bilder und Stile kommen von derselben Website. Das Erklärvideo wird erst auf Anforderung geladen.</p>
+    <p>Bei manueller Umschaltung speichern Übersicht, Hilfe, Datenschutzhinweise und der im Portal geöffnete Sitzplanrechner nur die Wahl zwischen Hell und Dunkel im Sitzungsspeicher des Tabs. Beim normalen Schließen des Tabs endet die Sitzung. Wenn der Speicher nicht verfügbar ist, kann der Farbwunsch beim Seitenwechsel verloren gehen.</p>
+    <p>Seiten mit demselben Origin (Protokoll, Host und Port) teilen sich den für diese Adresse verfügbaren Browserspeicher. Unterschiedliche Projektpfade auf einer GitHub-Pages-Adresse trennen den Speicher nicht. Die Werkzeuge verwenden eigene Schlüssel. Das Löschen sämtlicher Websitedaten für die Adresse kann daher auch Einstellungen anderer Werkzeuge entfernen.</p>
 
-    <h2>Was beim Aufruf übertragen wird</h2>
-    <p>Die Seiten liegen bei GitHub Pages (GitHub, Inc., USA). Beim Aufruf erhält GitHub wie jeder Webserver Ihre IP-Adresse und Angaben zum Browser. Wer das vermeiden möchte, kann die Dateien auf einem Schulserver ablegen.</p>
-    <p>Schriften, Bilder und Stile kommen von derselben Adresse. Andere Dienste werden nicht geladen.</p>
-
-    <h2>Notenschlüssel</h2>
-    <p>Der <a href="../curriculr-notenschluessel/">Notenschlüssel</a> ist ein separates Werkzeug. Punkte und Noten bleiben bei der Nutzung im Arbeitsspeicher. Eine Datei mit dem Notenspiegel entsteht erst, wenn Sie sie speichern.</p>
-
-    <h2>Klausuruhr</h2>
-    <p>Die <a href="klausuruhr.html">Klausuruhr</a> speichert Sitzung, Protokoll und Vorlagen im lokalen Browserspeicher. Keine personenbezogenen Angaben eintragen. Platznummern können über einen Sitzplan zuordenbar sein. Nach der Prüfung die Sitzung zurücksetzen und nicht mehr benötigte Vorlagen löschen.</p>
+    <h2>Promptgenerator</h2>
+    <p>Eingaben bleiben im <a href="../curriculr-promptgenerator/">Promptgenerator</a> bis zum Neuladen oder Schließen im Arbeitsspeicher. Kopierter Text liegt in der Zwischenablage. Ein KI-Dienst erhält den Text, wenn Sie ihn dort einfügen. Keine Namen, Schülertexte oder anderen personenbezogenen Angaben eingeben oder an KI-Dienste weitergeben. Ergebnisse fachlich prüfen.</p>
 
     <h2>Sitzplanrechner</h2>
-    <p>Der <a href="sitzplan.html">Sitzplanrechner</a> verarbeitet das Projekt im Arbeitsspeicher. Beim Speichern entsteht eine lokale JSON-Datei, auf Wunsch passwortverschlüsselt. <strong>Sitzung leeren</strong> verwirft die Arbeitsdaten. Exportdateien und Ausdrucke getrennt löschen oder vernichten.</p>
-    <p>Klarnamen lassen sich erst nach einer ausdrücklichen Bestätigung im Rechner eingeben. Namen und zuordenbare Kürzel gehören zur Datenklasse 2. Klarnamen nur auf dienstlich zugelassenen Geräten verwenden. Der Rechner speichert nichts automatisch im Browser und baut keine Verbindungen nach außen auf.</p>
+    <p>Der <a href="sitzplan.html">Sitzplanrechner</a> startet mit Nummern (Stufe 0). Verwenden Sie für die Erprobung Übungsdaten oder nicht zuordenbare Nummern. Stufe 2 erfordert eine Bestätigung. Namen und anderweitig zuordenbare Klassendaten können Stufe 2 erfordern, auch bei lokaler Verarbeitung. Verwenden Sie dafür dienstlich zugelassene Geräte und klären Sie den Einsatz vorab mit den zuständigen schulischen Stellen.</p>
+    <p>Projekt und Regeln liegen im Arbeitsspeicher. Ein gewählter Export erstellt eine lokale JSON-Datei, optional passwortverschlüsselt. Export und Druck können Namen enthalten. Arbeitsdaten werden nicht automatisch im Browser gespeichert oder an einen Server übertragen. <strong>Sitzung leeren</strong> verwirft die Arbeitsdaten. Exportdateien und Ausdrucke getrennt löschen oder vernichten.</p>
 
-    <h2>Entwicklung mit KI</h2>
-    <p>Die Seiten wurden mit KI-Unterstützung (Claude Code) entwickelt. Beim Benutzen werden keine Daten an KI-Dienste übertragen.</p>
+    <h2>Rubriken</h2>
+    <p>Bewertungen, Stichworte und Zeiten bleiben in <a href="../curriculr-rubriken/">Rubriken</a> im Arbeitsspeicher. Eigene Vorlagen können im Browser gespeichert werden. Nutzen Sie Freitext und Vorlagen ohne Namen und andere zuordenbare Angaben. Prüfen Sie beim Kopieren, Drucken, Exportieren und Teilen die Inhalte.</p>
 
-    <h2>Verantwortung</h2>
-    <p>Verantwortlich für den Datenschutz ist die jeweilige Schule. Diese Übersicht ist keine Rechtsberatung.</p>
+    <h2>Notenschlüssel</h2>
+    <p>Im <a href="../curriculr-notenschluessel/">Notenschlüssel</a> bleiben Punktwerte und Noten im Notenspiegel (Stufe 2) im Arbeitsspeicher. Eine Datei entsteht erst beim ausdrücklichen Export. Skalenvorlagen und Einstellungen bleiben im Browserspeicher. Keine zuordenbaren Angaben in Vorlagen und Druckfelder eintragen. Mit Notenspiegeln, Dateien und Ausdrucken nach den schulischen Vorgaben umgehen.</p>
+
+    <h2>Klausuruhr</h2>
+    <p>Die <a href="klausuruhr.html">Klausuruhr</a> speichert Zeitdaten zur Wiederherstellung beim Neuladen im Sitzungsspeicher des Tabs. Frei- und Protokolltexte sowie Aufsichts- und Platzbezüge bleiben im Arbeitsspeicher und werden nach einem Neuladen nicht wiederhergestellt. Anzeigeeinstellungen und neutrale Zeitvorlagen bleiben lokal gespeichert. Frühere Versionen konnten Sitzungs- und Protokolldaten dauerhaft im Browser ablegen. Bei einem Hinweis zu früheren Daten können Sie neutrale Anzeigeeinstellungen übernehmen. Mit <strong>Altdaten löschen</strong> entfernen Sie die alten Daten nach Bestätigung. Nur neutrale Angaben verwenden. Auch Platznummern können über einen Sitzplan zuordenbar sein.</p>
+
+    <h2>Angaben zum Betrieb</h2>
+    <p>Anbieter, Kontakt, Hosting und Verantwortlichkeiten für das veröffentlichte Angebot und den schulischen Einsatz sind anhand des tatsächlichen Betriebs zu klären. Die abgestimmten Angaben zum Betrieb stehen noch aus.</p>
   </main>
 
   <footer class="cl-footer">

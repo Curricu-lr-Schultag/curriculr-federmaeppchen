@@ -4,6 +4,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) · [Semantic Ve
 
 ## [Unreleased]
 
+### Neu
+- Sitzplanrechner mit Drei- und Vierertischen in einer Reihe.
+- Untertitel und Kapitel für das Erklärvideo.
+
+### Geändert
+- Klausuruhr stellt Zeitdaten im selben Tab wieder her, hält Frei- und Protokolltexte im Arbeitsspeicher und bietet eine separate Bereinigung alter Browserdaten an.
+- Übersicht, Hilfe und Datenschutzhinweise verwenden das Familienlogo und übernehmen das gewählte Farbschema für die Tab-Sitzung.
+- Die Hilfeseiten und Handreichungen beschreiben alle fünf Werkzeuge und den Umgang mit zuordenbaren Daten.
+
+### Behoben
+- Die Klausuruhr führt unter dem jeweiligen Bereitstellungspfad zur Übersicht zurück.
+
 ## [0.4.0] – 2026-12-17
 
 ### Neu
@@ -26,14 +38,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) · [Semantic Ve
 
 ## [0.2.0] – 2026-12-16
 
-### Aktualisiert
-- Neue Klausuruhr mit eigener Kachel und lokal enthaltener Offline-Datei.
-- Umschaltbares Farbschema und aktualisierte Hinweise zur lokalen Speicherung.
-
-### Geändert
-- Die Kachel des Promptgenerators nennt jetzt Unterricht, Klassenarbeiten und Klausuren zuerst.
-
 ### Neu
+- Neue Klausuruhr mit eigener Kachel und lokal enthaltener Offline-Datei.
+- Umschaltbares Farbschema.
 - Der Notenschlüssel ist über eine eigene Kachel erreichbar.
 - Übersichtsseite mit Kacheln für Rubriken und Promptgenerator.
 - Hilfe- und Datenschutzseite.
+
+### Geändert
+- Die Kachel des Promptgenerators nennt jetzt Unterricht, Klassenarbeiten und Klausuren zuerst.
+- Aktualisierte Hinweise zur lokalen Speicherung.

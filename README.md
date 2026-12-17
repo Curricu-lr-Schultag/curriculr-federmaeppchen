@@ -8,27 +8,27 @@ Eine Übersichtsseite mit Kacheln, über die Lehrkräfte die Werkzeuge der Curri
 
 ## Funktionen
 - Eine Adresse für alle Werkzeuge
-- Helles und dunkles Erscheinungsbild nach Geräteeinstellung mit manuellem Umschalter
+- Helles und dunkles Erscheinungsbild nach Geräteeinstellung mit manueller Auswahl für die Dauer der Tab-Sitzung
 - Dezente Bewegung, abschaltbar über „Bewegung reduzieren“ im Gerät
-- Keine Anmeldung, kein Tracking, keine externen Dienste
+- Übersicht ohne Anmeldung und Tracking mit lokal bereitgestellten Schriften und Medien
 
 ## Für wen?
 Kollegien, die die Werkzeuge über IServ oder die Schulhomepage erreichen möchten.
 
 ## Installation
-Die Seite wird über GitHub Pages ausgeliefert. Anschließend verlinkt die Schule die Adresse in IServ.
-Die Klausuruhr aus dem Release v0.2.0 und der Sitzplanrechner werden als eigenständige Dateien mitgeliefert (`klausuruhr.html` und `sitzplan.html`). Die anderen Kacheln öffnen `../curriculr-rubriken/`, `../curriculr-promptgenerator/` und `../curriculr-notenschluessel/`.
+Die Übersicht lässt sich über GitHub Pages oder einen Schulserver bereitstellen und in IServ verlinken. Die [Einbindungsanleitung](docs/anleitung/einbinden.md) beschreibt die nötige Verzeichnisstruktur.
+Die Klausuruhr und der Sitzplanrechner werden als eigenständige Dateien mitgeliefert (`klausuruhr.html` und `sitzplan.html`). Die anderen Kacheln öffnen `../curriculr-rubriken/`, `../curriculr-promptgenerator/` und `../curriculr-notenschluessel/`.
 
 ## Datenschutz
-Die Übersicht gehört zur Datenklasse 0. Der Sitzplanrechner kann bei zuordenbaren Klassendaten in Datenklasse 2 fallen. Einzelheiten stehen in [DATENSCHUTZ.md](DATENSCHUTZ.md).
+Die Übersicht gehört zur Curricu:lr-Datenklasse 0. Für die Werkzeuge ist entscheidend, welche Daten verarbeitet werden. Der Sitzplanrechner erlaubt Klarnamen nach Bestätigung in Stufe 2. Die Klausuruhr speichert Zeitdaten zur Wiederherstellung im Sitzungsspeicher. [Technische Datenschutzhinweise](DATENSCHUTZ.md)
 
 ## Hilfe
-[Kurzanleitung](docs/anleitung/kurzanleitung.md). Sicherheitslücken bitte wie in [SECURITY.md](SECURITY.md) beschrieben melden.
+[Kurzanleitung](docs/anleitung/kurzanleitung.md) und [Handreichung für Schulleitungen](docs/anleitung/schulleitung.md). Sicherheitslücken bitte wie in [SECURITY.md](SECURITY.md) beschrieben melden.
 
 ## Entwicklung
 Keine Zusatzprogramme nötig. `npm test` prüft Verweise und Version. Alles Veröffentlichte liegt in `site/`.
 
-Ein neues Werkzeug: in `site/index.html` eine Kachel kopieren, Vorschaubild in `site/img/` ablegen, Adresse in `tests/site.test.js` ergänzen.
+Für ein neues Werkzeug in `site/index.html` eine Kachel ergänzen, das Vorschaubild in `site/img/` ablegen und das Ziel in `tests/site.test.js` aufnehmen. Einsatz und Datenverarbeitung auch in Hilfe und Datenschutzhinweisen ergänzen.
 
 ## Lizenz
 Quellcode: [Mozilla Public License 2.0](LICENSE). Anleitungen und Bilder: CC BY 4.0, soweit in der Übersicht der Fremdbestandteile nichts anderes angegeben ist.
