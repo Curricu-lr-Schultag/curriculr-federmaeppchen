@@ -48,6 +48,9 @@ test('Sitzplanrechner: Kachel und eigenständige Offline-Datei', () => {
   const overview = readFileSync(join(site, 'index.html'), 'utf8');
   assert.match(overview, /<a href="sitzplan\.html">\s*<img[^>]*src="img\/sitzplan\.jpg"[^>]*width="1200" height="750"/);
 
+  assert.match(overview, /class="tile__note">[^<]*nur Übungsdaten/);
+  assert.match(readFileSync(join(site, 'hilfe.html'), 'utf8'), /nur Übungsdaten/);
+
   const html = readFileSync(join(site, 'sitzplan.html'), 'utf8');
   assert.match(html, /<title>[^<]*Sitzplanrechner/);
   assert.match(html, /connect-src 'none'/);

@@ -4,9 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) · [Semantic Ve
 
 ## [Unreleased]
 
+## [0.4.0] – 2026-12-17
+
 ### Neu
 - Die Kachel Sitzplanrechner öffnet die enthaltene Einzeldatei zum Berechnen und Drucken regelbasierter Sitzpläne.
 - Das Erklärvideo ist über eine ausklappbare Leiste erreichbar und wird erst beim Start der Wiedergabe geladen. Video und Sprecherstimme sind als KI-generiert gekennzeichnet.
+- Kachel und Hilfeseite weisen darauf hin, im Sitzplanrechner nur Übungsdaten oder nicht zuordenbare Nummern einzugeben.
 
 ## [0.3.0] – 2026-12-16
 
