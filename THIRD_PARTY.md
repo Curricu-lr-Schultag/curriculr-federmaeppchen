@@ -7,8 +7,8 @@
 | Kachelbilder Rubriken und Promptgenerator | `site/img/rubriken.jpg`, `site/img/promptgenerator.jpg` | mit KI (Google Nano Banana) erzeugt und für die Übersicht zugeschnitten | – |
 | Kachelbild Notenschlüssel | `site/img/notenschluessel.jpg` | für die Verwendung im Federmäppchen bereitgestellt | Projektbetreiber |
 | Kachelbild Klausuruhr | `site/img/klausuruhr.jpg` | für die Verwendung im Federmäppchen bereitgestellt und auf 1200 × 750 Pixel verkleinert | Projektbetreiber |
-| Untertitel und Kapitel | `site/media/untertitel.vtt`, `site/media/kapitel.vtt` | Aus den vorhandenen Spuren des Erklärvideos als WebVTT übernommen | Federmäppchen |
-| Erklärvideo | `site/media/federmaeppchen-erklaert.mp4` | KI-generiertes Video mit KI-generierter Sprecherstimme | Federmäppchen |
+| Untertitel und Kapitel | `site/media/untertitel.vtt`, `site/media/kapitel.vtt` | Deutsche Untertitel und Kapitel als WebVTT und im MP4, einschließlich Sitzplanrechner | Federmäppchen |
+| Erklärvideo | `site/media/federmaeppchen-erklaert.mp4` | KI-generiertes Erklärvideo mit Bildschirmaufnahmen der Werkzeuge. Neue Sprecherstimme im Kapitel Sitzplanrechner mit Piper de_DE-thorsten-high über sherpa-onnx, Sprachdaten [Thorsten-Voice](https://github.com/thorstenMueller/Thorsten-Voice) (CC0) | Federmäppchen |
 | Sitzplanrechner | `site/sitzplan.html` | MPL-2.0 | Projektbetreiber |
 | React, React DOM, Scheduler | `site/sitzplan.html` | MIT | https://github.com/facebook/react |
 | Lucide React | `site/sitzplan.html` | ISC, Teile aus Feather unter MIT | https://lucide.dev |

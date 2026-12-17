@@ -6,7 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) · [Semantic Ve
 
 ### Neu
 - Sitzplanrechner mit Drei- und Vierertischen in einer Reihe.
-- Untertitel und Kapitel für das Erklärvideo.
+- Das Erklärvideo zeigt alle fünf Werkzeuge, darunter den Sitzplanrechner mit einem eigenen Kapitel. Die deutsche Untertitelspur und die Kapitelsprünge sind aktualisiert.
 
 ### Geändert
 - Klausuruhr stellt Zeitdaten im selben Tab wieder her, hält Frei- und Protokolltexte im Arbeitsspeicher und bietet eine separate Bereinigung alter Browserdaten an.
