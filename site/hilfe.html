@@ -3,60 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Curricu:lr Federmäppchen – Hilfe</title>
-  <link rel="icon" type="image/png" href="logo/federmaeppchen-icon.png">
+  <link rel="icon" type="image/svg+xml" href="logo/curriculr-icon.svg">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="design/curriculr-tokens.css">
   <link rel="stylesheet" href="design/curriculr-ui.css">
   <link rel="stylesheet" href="portal.css">
   <link rel="stylesheet" href="design/curriculr-print.css" media="print">
 </head>
 <body class="cl-root">
+  <a class="skip-link cl-no-print" href="#inhalt">Zum Inhalt springen</a>
+
   <header class="cl-header">
     <span class="brand">
-      <img class="light-logo" src="logo/federmaeppchen-hell.png" alt="Curricu:lr Federmäppchen" width="1600" height="640">
-      <img class="dark-logo" src="logo/federmaeppchen-dunkel.png" alt="Curricu:lr Federmäppchen" width="1600" height="640">
+      <img class="light-logo" src="logo/curriculr-logo-auf-hell.svg" alt="Curricu:lr" width="220" height="40">
+      <img class="dark-logo" src="logo/curriculr-logo-auf-dunkel.svg" alt="Curricu:lr" width="220" height="40">
+      <span class="cl-header__product">Federmäppchen</span>
     </span>
     <div class="cl-header__actions cl-no-print">
       <a class="cl-button cl-button--quiet" href="./"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Übersicht</a>
-      <label class="cl-button cl-button--quiet theme-toggle">
-        <input type="checkbox" id="theme" aria-label="Farbschema umschalten">
-        <span class="light-logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>Dunkel</span>
-        <span class="dark-logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>Hell</span>
+      <label class="theme-control" for="theme" hidden>
+        Farbschema
+        <select id="theme" class="cl-input">
+          <option value="">System</option>
+          <option value="light">Hell</option>
+          <option value="dark">Dunkel</option>
+        </select>
       </label>
     </div>
   </header>
 
-  <main class="page page--doc">
+  <main id="inhalt" class="page page--doc" tabindex="-1">
     <h1>Kurzanleitung</h1>
-    <ol>
-      <li>Im IServ den Eintrag <strong>Federmäppchen</strong> öffnen.</li>
-      <li>Eine Kachel auswählen.</li>
-      <li>Im Werkzeug arbeiten.</li>
-      <li>Ergebnisse vor dem Verlassen kopieren, drucken oder als Datei speichern. Beim Notenspiegel bleiben die Werte nur bis zum Schließen der Seite im Arbeitsspeicher.</li>
-      <li>Auf <strong>Übersicht</strong> wählen, um zurückzukehren.</li>
-    </ol>
+    <p>Öffnen Sie in IServ den Eintrag <strong>Federmäppchen</strong> und wählen Sie ein Werkzeug. Kopieren, drucken oder speichern Sie benötigte Ergebnisse vor dem Verlassen. Über <strong>Übersicht</strong> oder die Zurück-Funktion gelangen Sie zum Federmäppchen.</p>
 
-    <h2>Drei Tipps</h2>
+    <h2>Die fünf Werkzeuge</h2>
     <ul>
-      <li>Die Klausuruhr speichert Sitzungen und Vorlagen lokal. Auf gemeinsam genutzten Geräten nach dem Drucken die Sitzung zurücksetzen und Vorlagen löschen.</li>
-      <li>Keine Namen von Schülerinnen und Schülern eingeben.</li>
-      <li>Auf dem iPad lässt sich die Seite über <strong>Teilen → Zum Home-Bildschirm</strong> ablegen.</li>
+      <li><a href="../curriculr-promptgenerator/">Promptgenerator</a> – Prompts für Unterricht und Prüfungen zusammenstellen. Keine Namen, Schülertexte oder anderen personenbezogenen Angaben eingeben. Ergebnisse fachlich prüfen.</li>
+      <li><a href="sitzplan.html">Sitzplanrechner</a> – Sitzpläne berechnen, prüfen und drucken. Mit nicht zuordenbaren Nummern oder Übungsdaten beginnen.</li>
+      <li><a href="../curriculr-rubriken/">Rubriken</a> – Bewertungskriterien und Feedback vorbereiten. Stichworte und Vorlagen ohne zuordenbare Angaben nutzen.</li>
+      <li><a href="../curriculr-notenschluessel/">Notenschlüssel</a> – Punkte in Noten umrechnen und einen Notenspiegel erstellen. Ergebnisse bei Bedarf ausdrücklich exportieren.</li>
+      <li><a href="klausuruhr.html">Klausuruhr</a> – Prüfungszeiten anzeigen und den Ablauf protokollieren. Nur neutrale Angaben verwenden und die Uhr nach der Prüfung zurücksetzen.</li>
     </ul>
 
     <h2>Sitzplanrechner</h2>
-    <p>Der Sitzplanrechner ist eine Beta-Version. Klarnamen lassen sich erst nach einer Bestätigung im Rechner eingeben. Das nur auf dienstlich zugelassenen Geräten tun. Die Daten bleiben im Arbeitsspeicher des Browsers und werden weder gespeichert noch übertragen. Gespeicherte Projektdateien und Ausdrucke vor unbefugtem Zugriff schützen.</p>
     <ol>
-      <li>Unter <strong>Klasse &amp; Regeln</strong> die Klasse als Nummern oder Kürzel erfassen oder eine CSV-Datei importieren. Dort auch die Sitzregeln festlegen.</li>
-      <li>Unter <strong>Raum</strong> eine Vorlage wählen.</li>
-      <li>Sitzplan berechnen, bei Bedarf Plätze tauschen und das passende Druckprofil wählen.</li>
-      <li>Das Projekt bei Bedarf als Datei speichern. Zum Verwerfen der Arbeitsdaten <strong>Sitzung leeren</strong> wählen.</li>
+      <li>Unter <strong>Klasse &amp; Regeln</strong> die Klasse mit Nummern erfassen oder eine CSV-Datei importieren. Dort auch die Sitzregeln festlegen.</li>
+      <li>Unter <strong>Raum</strong> eine Vorlage wählen oder den Raum bearbeiten. Für NW-Räume unter <strong>Tischtyp</strong> den <strong>3er-Tisch (Reihe)</strong> oder <strong>4er-Tisch (Reihe)</strong> wählen und auf <strong>Tisch hinzufügen</strong> tippen. Alle Plätze zeigen in dieselbe Richtung. Einzelne Plätze lassen sich sperren.</li>
+      <li>Sitzplan berechnen, prüfen und bei Bedarf drucken.</li>
+      <li>Das Projekt bei Bedarf als JSON-Datei speichern. Ein Passwortschutz ist verfügbar.</li>
+      <li>Mit <strong>Sitzung leeren</strong> die Arbeitsdaten verwerfen. Bereits gespeicherte Dateien und Ausdrucke separat behandeln.</li>
     </ol>
+    <p>Klarnamen sind nach Bestätigung in Stufe 2 möglich. Die App hält Klassendaten im Arbeitsspeicher. Namen und zuordenbare Klassendaten nur auf dienstlich zugelassenen Geräten und nach schulischer Klärung verwenden. Exportdateien und Ausdrucke können Namen enthalten.</p>
 
     <h2>Häufige Probleme</h2>
     <ul>
-      <li><strong>Kopieren oder Drucken reagiert nicht:</strong> Das Werkzeug in einem eigenen Browser-Tab öffnen.</li>
-      <li><strong>Eine Kachel führt ins Leere:</strong> Die Ansprechperson für Digitales an Ihrer Schule informieren.</li>
+      <li>Wenn Kopieren oder Drucken in IServ nicht reagiert, öffnen Sie das Werkzeug in einem eigenen Browser-Tab.</li>
+      <li>Wenn ein Link ins Leere führt, wenden Sie sich an die zuständige Ansprechperson für Digitales an Ihrer Schule.</li>
+      <li>Auf dem iPad lässt sich die Seite über <strong>Teilen → Zum Home-Bildschirm</strong> ablegen.</li>
     </ul>
     <p>Curricu:lr ist ein ehrenamtliches Open-Source-Projekt ohne Supportvertrag.</p>
   </main>

@@ -16,7 +16,7 @@ for (const name of readdirSync(site).filter((f) => f.endsWith('.html'))) {
     test('Klausuruhr ist vollständig und verweist zur Übersicht', () => {
       assert.match(html, /Curricu:lr Klausuruhr/);
       assert.match(html, /window.__runSelfTests/);
-      assert.match(html, /\.\.\/curriculr-federmaeppchen\//);
+      assert.match(html, /href="\.\/"[^>]*title="Zurück zur Übersicht"/);
     });
     continue;
   }
@@ -25,6 +25,10 @@ for (const name of readdirSync(site).filter((f) => f.endsWith('.html'))) {
 
   test(`${name}: Grundgerüst`, () => {
     assert.match(html, /<html lang="de">/);
+    assert.match(html, /href="#inhalt"/);
+    assert.match(html, /<main id="inhalt"/);
+    assert.match(html, /logo\/curriculr-icon\.svg/);
+    assert.match(html, /src="theme\.js"/);
     assert.match(html, /<meta charset="utf-8">/);
     assert.match(html, /curriculr-print\.css" media="print"/);
     assert.match(html, new RegExp(`Version ${version.replaceAll('.', '\\.')} `));
@@ -49,7 +53,7 @@ test('Sitzplanrechner: Kachel und eigenständige Offline-Datei', () => {
   assert.match(overview, /<a href="sitzplan\.html">\s*<img[^>]*src="img\/sitzplan\.jpg"[^>]*width="1600" height="900"/);
 
   assert.match(overview, /class="tile__note">[^<]*Klarnamen erst nach Bestätigung/);
-  assert.match(readFileSync(join(site, 'hilfe.html'), 'utf8'), /Klarnamen lassen sich erst nach einer Bestätigung/);
+  assert.match(readFileSync(join(site, 'hilfe.html'), 'utf8'), /Klarnamen sind nach Bestätigung in Stufe 2 möglich/);
   for (const name of ['Klausuruhr', 'Sitzplanrechner']) {
     assert.match(overview, new RegExp(`tile__title">${name} <span class="cl-chip tile__beta">Beta</span>`), name);
   }
@@ -79,6 +83,15 @@ test('index.html: Erklärvideo lädt ausdrücklich erst nach dem Klick', () => {
   const [, script] = html.match(/<script>([\s\S]*?)<\/script>/);
   const hash = createHash('sha256').update(script).digest('base64');
   assert.ok(html.includes(`script-src 'sha256-${hash}'`));
+  const track = { track: {}, addEventListener() {} };
+  const tracks = { content: { cloneNode: () => ({ querySelector: () => track }) } };
+  const chapter = { options: [], addEventListener() {} };
+  assert.match(html, /<template id="tutorial-tracks">[\s\S]*kind="subtitles"[\s\S]*kind="chapters"[\s\S]*<\/template>/);
+  for (const name of ['untertitel', 'kapitel']) {
+    const vtt = readFileSync(join(site, 'media', name + '.vtt'), 'utf8');
+    assert.match(vtt, /^WEBVTT/);
+    assert.equal(vtt.split(' --> ').length - 1, name === 'kapitel' ? 6 : 122);
+  }
   let requests = 0;
   let starts = 0;
   let pauses = 0;
@@ -89,6 +102,8 @@ test('index.html: Erklärvideo lädt ausdrücklich erst nach dem Klick', () => {
   };
   const player = {
     hidden: true,
+    querySelector() { return this.tracks; },
+    append(fragment) { this.tracks = fragment; },
     set src(value) { assert.equal(value, play.href); requests++; },
     addEventListener(event, callback) { this[event] = callback; },
     play() { starts++; return Promise.resolve(); },
@@ -99,7 +114,7 @@ test('index.html: Erklärvideo lädt ausdrücklich erst nach dem Klick', () => {
   const tutorial = {
     open: false,
     querySelector(selector) {
-      return { '#tutorial-play': play, '#tutorial-player': player, '#tutorial-fehler': error }[selector];
+      return { '#tutorial-tracks': tracks, '#tutorial-navigation': {}, '#tutorial-chapter': chapter, '#tutorial-play': play, '#tutorial-player': player, '#tutorial-fehler': error }[selector];
     },
     addEventListener(event, callback) { this[event] = callback; },
   };
@@ -107,8 +122,10 @@ test('index.html: Erklärvideo lädt ausdrücklich erst nach dem Klick', () => {
   tutorial.open = true;
   tutorial.toggle();
   assert.equal(requests, 0);
+  assert.equal(player.tracks, undefined);
   play.click({ preventDefault() {} });
   assert.equal(requests, 1);
+  assert.ok(player.tracks);
   assert.equal(starts, 1);
   assert.equal(player.hidden, false);
   tutorial.open = false;

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:"
+      content="default-src 'none'; script-src 'sha256-gWTRkG2qvlOJ07KhIK4/EMrSm2BgEabvd4DBCCvzkZg=' 'sha256-XH+/4SGXVRw5HKh7sJDCeGwWY9MA212WWfb0S6l/nw4='; style-src 'unsafe-inline'; img-src data:"
     />
     <title>Curricu:lr Klausuruhr</title>
     <!-- Curricu:lr logos from curriculr-notenschluessel, MPL 2.0 https://mozilla.org/MPL/2.0/ -->
@@ -1341,11 +1341,26 @@
         >
         <p
           >Die Sperre verhindert versehentliche Bedienung. Die Uhr läuft weiter. Bei fehlendem Wachhaltestatus die
-          Energieoptionen prüfen. Sitzung und Vorlagen bleiben im Browser. Vor dem Zurücksetzen das Protokoll
-          drucken und auf geteilten Geräten auch die Vorlagen löschen.</p
+          Energieoptionen prüfen. Beim Neuladen im selben Tab können die Uhren aus dem Sitzungsspeicher
+          weiterlaufen. Freitext, Kürzel, Platznummern und Protokolle gehen beim Neuladen verloren.
+          Bei Bedarf vorher das Protokoll drucken. „Sitzung zurücksetzen“ löscht den gespeicherten
+          Zeitstand, das Protokoll und den Freitext der aktuellen Sitzung. Neutrale Einstellungen und lokal gespeicherte Zeitvorlagen
+          bleiben im Browserprofil. JSON-Exporte und Ausdrucke bleiben am gewählten Ablageort.</p
         >
       </dialog>
 
+      <section id="legacy" hidden aria-labelledby="legacyTitle">
+        <h2 id="legacyTitle">Ältere Browserdaten gefunden</h2>
+        <p>Frühere Versionen konnten ganze Sitzungen und Vorlagen mit Freitext und Protokollen
+          speichern. Übernehmen können Sie den Farbmodus, die Sekundenanzeige und die Warnschwelle.
+          Laufende Altprüfungen zuerst in ihrer bisherigen Version beenden. Das Löschen betrifft
+          beide alten Speicherbereiche und lässt sich hier nicht rückgängig machen.</p>
+        <div class="row">
+          <button type="button" data-act="legacyImport">Anzeigeeinstellungen übernehmen</button>
+          <button type="button" data-act="legacyRemove">Altdaten löschen</button>
+          <button type="button" data-act="legacyLater">Später entscheiden</button>
+        </div>
+      </section>
       <section class="room"
         ><div><div id="roomTitle"></div><small id="date"></small></div><div id="clock"></div
         ><div class="row" id="all"></div><button id="back" data-act="project">Bedienung</button></section
@@ -1353,7 +1368,7 @@
       <div id="grid"></div><p id="notice"></p>
     </main>
     <footer>
-      <span id="privacy">100 % lokal im Browser · Keine Schülerdaten · Datenschutz-Stufe 0</span
+      <span id="privacy">Zeitstand in diesem Browser-Tab · Freitext und Protokoll nur im Arbeitsspeicher</span
       ><span id="display"></span><button data-act="reset">Sitzung zurücksetzen</button></footer
     >
     <dialog id="setup" aria-label="Klausur einrichten"></dialog>
@@ -2175,11 +2190,10 @@
           runtime: ExamEngine.init(),
         };
       }
+      const neutralPresetId = presets.findIndex((p) => p.group === 'Eigene Vorlage');
+      const unverified = (preset) => [preset.group, preset.title].some((text) => text.includes('ungeprüft'));
       function neutralTrack(id) {
-        const t = trackFrom(
-          presets.findIndex((p) => p.group === 'Eigene Vorlage'),
-          id,
-        );
+        const t = trackFrom(neutralPresetId, id);
         t.title = 'Kurs ' + id;
         t.allowedAids = [];
         return t;
@@ -2289,6 +2303,156 @@
         });
         return r;
       }
+      function preferences(source) {
+        const { theme, seconds, warningThresholdMinutes } = source ?? {};
+        return {
+          ...(['light', 'dark', 'mono'].includes(theme) ? { theme } : {}),
+          ...(['always', 'last5', 'off'].includes(seconds) ? { seconds } : {}),
+          ...([5, 10, 15].includes(warningThresholdMinutes) ? { warningThresholdMinutes } : {}),
+        };
+      }
+
+      function timeConfig(room, forRecovery = false) {
+        return {
+          ...preferences(room),
+          roomTitle: '',
+          globalNotice: '',
+          tracks: room.tracks.map((t, i) => ({
+            id: i + 1,
+            presetId: t.presetId,
+            title: 'Kurs ' + (i + 1),
+            readingMinutes: t.readingMinutes,
+            totalDurationMinutes: t.totalDurationMinutes,
+            afterMinutes: t.afterMinutes,
+            mediationMinutes: t.mediationMinutes,
+            scheduled: t.scheduled,
+            allowedAids: [],
+            phase1: t.phase1 && {
+              name: 'Teil 1',
+              mode: t.phase1.mode,
+              durationMinutes: t.phase1.durationMinutes,
+              autoTransition: t.phase1.autoTransition,
+            },
+            ntaList: forRecovery ? t.ntaList.map((n, j) => ({
+              label: 'Zeitfenster ' + (j + 1),
+              type: n.type,
+              value: n.value,
+              applyToPhase1: n.applyToPhase1,
+            })) : [],
+          })),
+        };
+      }
+
+      const runtimeTimes = [
+        'startedAtMs', 'pausedAtMs', 'collectionStartedAtMs', 'phase2StartedAtMs',
+        'accumulatedPauseMs', 'accumulatedCollectionPauseMs', 'readingPauseMs', 'phase1PauseMs',
+        'extraMinutesAdded',
+      ];
+      const workingPhases = ['reading', 'phase1', 'phase2'];
+
+      function restoreRuntime(data, track) {
+        const valid = (condition) => {
+          if (!condition) throw Error('Ungültiger Zeitstand');
+        };
+        const timeValue = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 8640000000000000;
+        const interval = (pair) =>
+          Array.isArray(pair) && pair.length === 2 && pair.every(timeValue);
+        const runtime = ExamEngine.init();
+        for (const key of runtimeTimes) {
+          if (data[key] === undefined || (runtime[key] === null && data[key] === null)) continue;
+          valid(timeValue(data[key]));
+          runtime[key] = data[key];
+        }
+        valid(['idle', ...workingPhases, 'collecting', 'paused', 'finished'].includes(data.status));
+        runtime.status = data.status;
+        valid((runtime.status === 'idle') === (runtime.startedAtMs === null));
+        valid((runtime.status === 'paused') === (runtime.pausedAtMs !== null));
+        valid((runtime.status === 'collecting') === (runtime.collectionStartedAtMs !== null));
+        if (runtime.status === 'paused') {
+          valid(workingPhases.includes(data.statusBeforePause));
+          runtime.statusBeforePause = data.statusBeforePause;
+        }
+        const phase = runtime.statusBeforePause ?? runtime.status;
+        valid(phase !== 'phase1' || track.phase1);
+        valid(phase !== 'collecting' || track.phase1?.mode === 'hard_collect');
+        valid(!['phase2', 'finished'].includes(phase) || timeValue(runtime.phase2StartedAtMs));
+        valid(Array.isArray(data.interruptions) && data.interruptions.every(interval));
+        runtime.interruptions = data.interruptions;
+        valid(Array.isArray(data.ntaPauses) && data.ntaPauses.length <= track.ntaList.length);
+        runtime.ntaPauses = data.ntaPauses.map((pause) => {
+          if (pause === null) return null;
+          valid(pause && (pause.started === null || timeValue(pause.started)));
+          valid(Array.isArray(pause.intervals) && pause.intervals.every(interval));
+          return { started: pause.started, intervals: pause.intervals };
+        });
+        runtime.startLogged = data.startLogged === true;
+        return runtime;
+      }
+
+      function clockSnapshot(room) {
+        const config = timeConfig(room, true);
+        // Display preferences have their own storage and do not affect deadlines.
+        delete config.theme;
+        delete config.seconds;
+        delete config.warningThresholdMinutes;
+        return {
+          tracks: config.tracks.map(({ id, presetId, title, allowedAids, phase1, ntaList, ...track }) => ({
+            ...track,
+            phase1: phase1 && {
+              mode: phase1.mode, durationMinutes: phase1.durationMinutes, autoTransition: phase1.autoTransition,
+            },
+            ntaList: ntaList.map(({ label, ...timing }) => timing),
+          })),
+          runtime: room.tracks.map(({ runtime: r }) => ({
+            ...Object.fromEntries(runtimeTimes.map((key) => [key, r[key]])),
+            status: r.status,
+            statusBeforePause: r.status === 'paused' ? r.statusBeforePause : undefined,
+            startLogged: Boolean(r.startLogged),
+            interruptions: r.interruptions,
+            ntaPauses: r.ntaPauses,
+          })),
+        };
+      }
+
+      function loadClock(snapshot, prefs, now = Date.now()) {
+        const config = {
+          ...defaultRoom(),
+          ...preferences(prefs),
+          tracks: snapshot.tracks.map((t, i) => ({
+            ...t,
+            presetId: neutralPresetId,
+            title: 'Kurs ' + (i + 1),
+            allowedAids: [],
+            phase1: t.phase1 && { ...t.phase1, name: 'Teil 1' },
+            ntaList: t.ntaList.map((n, j) => ({ ...n, label: 'Zeitfenster ' + (j + 1) })),
+          })),
+        };
+        const room = parseConfig(JSON.stringify(config));
+        if (!Array.isArray(snapshot.runtime) || room.tracks.length !== snapshot.runtime.length)
+          throw Error('Ungültiger Zeitstand');
+        room.tracks.forEach((t, i) => {
+          const runtime = restoreRuntime(snapshot.runtime[i], t);
+          t.runtime = runtime;
+          const timing = ExamEngine.view(t, now);
+          runtime.mediationLogged = timing.mediationDeadline != null && now >= timing.mediationDeadline;
+          runtime.afterLogged = timing.afterDeadline != null && now >= timing.afterDeadline;
+          if (runtime.status === 'finished')
+            runtime.finishedNtaIndices = timing.nta.flatMap((n, j) => now >= n.end ? [j] : []);
+        });
+        return room;
+      }
+
+      function resetRoom(room) {
+        room.roomTitle = '';
+        room.globalNotice = '';
+        for (const track of room.tracks) {
+          track.title = 'Kurs ' + track.id;
+          track.allowedAids = track.allowedAids.filter((aid) => aids.includes(aid));
+          if (track.phase1) track.phase1.name = 'Teil 1';
+          track.runtime = ExamEngine.init();
+        }
+      }
+
       function runSelfTests() {
         const passed = [];
         function check(name, fn) {
@@ -2720,38 +2884,83 @@
       };
       const btn = (action, label, symbol = '', style = '', title = label) =>
         `<button type="button" class="${style}" data-act="${action}" title="${esc(actionHints[action.split(':')[0]] || title)}" aria-label="${esc(title)}">${symbol ? icon(symbol) : ''}${label}</button>`;
-      const sessionKey = 'curriculr.klausuruhr.v1',
-        templateKey = sessionKey + '.templates';
+      const legacyRoomKey = 'curriculr.klausuruhr.v1';
+      const legacyTemplateKey = legacyRoomKey + '.templates';
+      const clockKey = 'curriculr.klausuruhr.v2.clock';
+      const preferenceKey = 'curriculr.klausuruhr.v2.preferences';
+      const templateKey = 'curriculr.klausuruhr.v2.templates';
       let wakeAttempted = false;
       let room = defaultRoom(),
         templates = [],
-        lastSaved = '',
+        lastClock,
+        restored = false,
         wake = null,
         requesting = false;
-      function storageError() {
-        $('privacy').textContent = 'Lokaler Speicher nicht verfügbar · Wiederherstellung nicht gesichert';
+      if (matchMedia('(prefers-color-scheme: dark)').matches) room.theme = 'dark';
+
+      function storageError(message = 'Sitzungsspeicher nicht verfügbar · Zeitstand vor dem Neuladen prüfen') {
+        $('privacy').textContent = message;
+      }
+      function findLegacy() {
+        const previousRoom = localStorage.getItem(legacyRoomKey);
+        $('legacy').hidden = previousRoom === null && localStorage.getItem(legacyTemplateKey) === null;
+        $('legacy').querySelector('[data-act="legacyImport"]').disabled = previousRoom === null;
       }
       try {
-        const saved = localStorage.getItem(sessionKey);
-        if (saved) {
-          room = JSON.parse(saved);
-          room.seconds ??= 'last5';
-          for (const t of room.tracks)
-            if (t.phase1?.mode !== 'max_window') t.ntaList.forEach((n) => (n.applyToPhase1 = false));
-        } else if (matchMedia('(prefers-color-scheme: dark)').matches) room.theme = 'dark';
-        templates = JSON.parse(localStorage.getItem(templateKey) || '[]');
+        findLegacy();
+        Object.assign(room, preferences(JSON.parse(localStorage.getItem(preferenceKey))));
+        templates = JSON.parse(localStorage.getItem(templateKey) ?? '[]')
+          .map((t) => timeConfig(parseConfig(JSON.stringify(t))));
       } catch {
-        storageError();
+        storageError('Browserprofil-Speicher nicht verfügbar oder ungültig');
+      }
+      try {
+        lastClock = sessionStorage.getItem(clockKey);
+        if (lastClock !== null) {
+          room = loadClock(JSON.parse(lastClock), room);
+          restored = true;
+        }
+      } catch {
+        storageError('Zeitstand konnte nicht geladen werden · Bitte Zeiten prüfen');
+        lastClock = undefined;
       }
       function save() {
-        const data = JSON.stringify(room);
-        if (data !== lastSaved) {
-          try {
-            localStorage.setItem(sessionKey, data);
-          } catch {
-            storageError();
+        if (welcome) return;
+        const data = room.tracks.some((t) => t.runtime.status !== 'idle')
+          ? JSON.stringify(clockSnapshot(room))
+          : null;
+        if (lastClock === data) return;
+        try {
+          if (data === null) sessionStorage.removeItem(clockKey);
+          else sessionStorage.setItem(clockKey, data);
+          lastClock = data;
+        } catch {
+          storageError();
+        }
+      }
+      function savePreferences(values) {
+        localStorage.setItem(preferenceKey, JSON.stringify(values));
+      }
+      function legacyAction(action) {
+        if (action === 'legacyLater') {
+          $('legacy').hidden = true;
+          return;
+        }
+        try {
+          if (action === 'legacyImport') {
+            const values = preferences(JSON.parse(localStorage.getItem(legacyRoomKey)));
+            if (!Object.keys(values).length) return alert('Keine gültigen Anzeigeeinstellungen gefunden.');
+            savePreferences({ ...preferences(room), ...values });
+            Object.assign(room, values);
+            alert('Anzeigeeinstellungen übernommen. Die Altdaten bleiben bis zum Löschen gespeichert.');
+            render();
+          } else if (confirm('Alte Sitzung und alte Vorlagen endgültig aus diesem Browserprofil löschen?')) {
+            localStorage.removeItem(legacyRoomKey);
+            localStorage.removeItem(legacyTemplateKey);
+            findLegacy();
           }
-          lastSaved = data;
+        } catch {
+          alert('Altdaten konnten nicht verarbeitet werden. Bitte den Browserprofil-Speicher prüfen.');
         }
       }
       async function keepAwake(active) {
@@ -2789,10 +2998,7 @@
         return +d;
       }
       let locked = false;
-      let welcome = lastSaved === '' && room.tracks.every((t) => t.runtime.status === 'idle');
-      try {
-        welcome = welcome && !localStorage.getItem(sessionKey);
-      } catch {}
+      let welcome = !restored;
       function showWorkspace() {
         welcome = false;
         document.body.classList.remove('welcome');
@@ -2834,7 +3040,7 @@
         const hub =
           location.protocol === 'file:'
             ? ''
-            : `<a href="../curriculr-federmaeppchen/" title="Zurück zur Übersicht">${icon('grid')}Übersicht</a>`;
+            : `<a href="./" title="Zurück zur Übersicht">${icon('grid')}Übersicht</a>`;
         update(
           'nav',
           hub + btn('theme', dark ? 'Hell' : 'Dunkel', dark ? 'sun' : 'theme') + btn('help', 'Hilfe', 'help'),
@@ -3053,7 +3259,7 @@
         $('grid').className = n === 1 ? 'single' : n > 6 ? 'dense eight' : n > 2 ? 'dense' : '';
         update('grid', ts.map((t, i) => tile(t, i, now)).join(''));
         fitGrid();
-        if (!welcome) save();
+        save();
         keepAwake(
           ts.some(
             (t) =>
@@ -3064,7 +3270,6 @@
       }
       let draft,
         index = 0,
-        templateName = '',
         selected = 0;
       const hints = {
         roomTitle: 'Optional. Der Text erscheint über den Kursen und im Protokoll. Ein leeres Feld bleibt leer.',
@@ -3096,7 +3301,6 @@
         type: '20 Prozent bei 90 Minuten ergeben 18 zusätzliche Minuten. Der Vorlauf zählt nicht mit.',
         applyToPhase1:
           'Nur Gesamtende verlängert die späteste Abgabe. „Auch Teil 1“ verschiebt zusätzlich die Frist des ersten Teils.',
-        template: 'Speichert die Raumplanung ohne laufende Zeiten und Protokoll in diesem Browser.',
         custom:
           'Ergänzt die erlaubten Hilfsmittel auf der Anzeige. Bei zwei Teilen gelten diese Angaben für Teil 2.',
       };
@@ -3281,6 +3485,7 @@
           locked = t.runtime.status !== 'idle';
         const categories = new Map();
         presets.forEach((preset, i) => {
+          if (unverified(preset)) return;
           if (!categories.has(preset.group)) categories.set(preset.group, []);
           categories.get(preset.group).push([preset, i]);
         });
@@ -3308,6 +3513,7 @@
               '</optgroup>',
           )
           .join('');
+        const retired = unverified(presets[t.presetId]);
         const available = freeLabels(t);
         const canSort = allIdle(draft) && draft.tracks.length > 1;
         const open = (id) => ($(id)?.open ? ' open' : '');
@@ -3321,7 +3527,7 @@
   <div data-panel="courses"><div class="row setup-tracks">${draft.tracks.map((x, i) => btn('tab' + i, esc(x.title.trim() || 'Kurs ' + x.id), '', index === i ? 'primary' : '', x.title.trim() || 'Kurs ' + x.id)).join('')}${draft.tracks.length < 8 ? btn('add', 'Kurs hinzufügen', 'plus') : ''}</div>
   ${locked ? '<p>Diese Spur ist gestartet oder geplant. Einstellungen sind gesperrt.</p>' : ''}
   <fieldset ${locked ? 'disabled' : ''}>
-  <label>Prüfungsvorlage (optional)<select data-key="presetId">${choices}</select></label>
+  <label>Prüfungsvorlage (optional)<select data-key="presetId">${retired ? `<option value="${t.presetId}" selected disabled>Frühere Vorlage · Zeiten prüfen</option>` : ''}${choices}</select></label>
   <div class="row"><span id="previewIcon" class="symbol">${subjectIcon(t, 'paper')}</span>${input('title', 'Kurs / Fach', t.title)}${select('subject', 'Fachsymbol', t.subject || '', [['', 'Automatisch'], ...Object.keys(subjects).sort((a, b) => a.localeCompare(b, 'de'))])}${input('scheduled', 'Geplanter Start', t.scheduled, 'time')}</div>
 
   <div class="row">${input('totalDurationMinutes', 'Bearbeitung (1–480 Min.)', t.totalDurationMinutes, 'number')}${input('readingMinutes', 'Vorlauf vor Beginn (Min.)', t.readingMinutes, 'number')}</div>
@@ -3391,21 +3597,21 @@
 </div>
   <div data-panel="templates" id="setupTemplates">
   <h3 class="sectionTitle">Raumvorlagen</h3>
-  <p>Hier können Sie alle Kurse zusammen speichern oder laden. Laufzeiten und Protokolle bleiben außen vor.</p>
-  <div class="row">${input('template', 'Vorlagenname', templateName)}${btn('store', 'Lokal speichern')}${btn('export', 'JSON exportieren')}</div>
+  <p>Zeitvorlagen enthalten die geplanten Startzeiten, Dauern und Phasen. Benennungen, Hilfsmittel, individuelle Zeitzugaben und Protokolle fehlen in gespeicherten Vorlagen und Exporten.</p>
+  <div class="row">${btn('store', 'Lokal speichern')}${btn('export', 'JSON exportieren')}</div>
   ${
     templates.length
       ? `<div class="row">${select(
           'selected',
           'Gespeicherte Vorlagen',
           selected,
-          templates.map((x, i) => [i, x.name]),
+          templates.map((_, i) => [i, 'Zeitvorlage ' + (i + 1)]),
         )}${btn('load', 'Laden')}${btn('forget', 'Löschen')}</div>`
       : ''
   }
   <label>JSON importieren<input type="file" id="file" accept=".json,application/json"></label></div>
   <section class="setup-review" aria-label="Zeitübersicht"><div class="row"><h3>Zeitübersicht</h3>${canSort ? btn('sort', 'Nach Ende sortieren') : ''}</div><ul id="setupOverview">${setupOverview()}</ul></section>
-  <div class="row setup-bottom"><small>100 % lokal im Browser · Keine Schülerdaten · Datenschutz-Stufe 0</small>${btn('apply', 'Übernehmen', '', 'primary')}</div>`;
+  <div class="row setup-bottom"><small>Zeitstand in diesem Browser-Tab · Freitext und Protokoll nur im Arbeitsspeicher</small>${btn('apply', 'Übernehmen', '', 'primary')}</div>`;
         const el = $('setup');
         const field = (key) => el.querySelector('[data-key="' + key + '"]');
         field('roomTitle').placeholder = 'z. B. Nachschreibetermin · Raum A204';
@@ -3424,8 +3630,7 @@
         if (!k) return;
         const t = draft.tracks[index],
           v = el.type === 'number' ? el.valueAsNumber : el.value;
-        if (k === 'template') templateName = v;
-        else if (k === 'selected') selected = +v;
+        if (k === 'selected') selected = +v;
         else if (k === 'presetId') {
           const next = trackFrom(+v, t.id);
           if (t.title.trim() && !/^Kurs \d+$/.test(t.title) && t.title !== presets[t.presetId]?.title)
@@ -3477,7 +3682,7 @@
         if (room.tracks.some((t) => t.runtime.status !== 'idle'))
           return alert('Vor dem Laden zuerst die Sitzung zurücksetzen.');
         try {
-          draft = parseConfig(json);
+          draft = parseConfig(JSON.stringify(timeConfig(parseConfig(json))));
           panel = 'courses';
           index = 0;
           drawSetup();
@@ -3545,14 +3750,15 @@
             });
         }
         if (a.startsWith('del')) t.ntaList.splice(j, 1);
-        if (a === 'load') return loadDraft(JSON.stringify(templates[selected].data));
+        if (a === 'load') return loadDraft(JSON.stringify(templates[selected]));
         if (a === 'forget' && confirm('Vorlage löschen?')) {
-          templates.splice(selected, 1);
-          selected = 0;
+          const next = templates.filter((_, i) => i !== selected);
           try {
-            localStorage.setItem(templateKey, JSON.stringify(templates));
+            localStorage.setItem(templateKey, JSON.stringify(next));
+            templates = next;
+            selected = 0;
           } catch {
-            storageError();
+            alert('Vorlage konnte nicht gelöscht werden.');
           }
         }
         if (['apply', 'store', 'export'].includes(a)) {
@@ -3579,27 +3785,25 @@
             }
             showWorkspace();
             room = draft;
+            persistPreferences();
             $('setup').close();
             render();
             return;
           }
           if (a === 'export') {
             const link = document.createElement('a');
-            link.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+            link.href = URL.createObjectURL(new Blob([JSON.stringify(timeConfig(draft), null, 2)], { type: 'application/json' }));
             link.download = 'klausuruhr.json';
             link.click();
             setTimeout(() => URL.revokeObjectURL(link.href), 2000);
             return;
           }
-          if (!templateName.trim()) return alert('Bitte einen Vorlagennamen eingeben.');
-          const old = templates.findIndex((x) => x.name === templateName);
-          if (old >= 0 && !confirm('Vorlage überschreiben?')) return;
-          selected = old < 0 ? templates.length : old;
-          templates[selected] = { name: templateName, data };
+          const next = [...templates, timeConfig(draft)];
           try {
-            localStorage.setItem(templateKey, JSON.stringify(templates));
+            localStorage.setItem(templateKey, JSON.stringify(next));
+            templates = next;
+            selected = templates.length - 1;
           } catch {
-            storageError();
             alert('Vorlage konnte nicht gespeichert werden.');
           }
         }
@@ -3761,8 +3965,20 @@
             )}</tbody></table><p class="signature">Ort, Datum: ____________________________ &nbsp; Unterschrift Aufsicht: ____________________________<br>Weitere Unterschrift: ______________________________</p>`;
       }
 
+      function persistPreferences() {
+        try {
+          savePreferences(preferences(room));
+        } catch {
+          storageError('Anzeigeeinstellungen konnten nicht im Browserprofil gespeichert werden');
+        }
+      }
+      function setTheme(theme) {
+        room.theme = theme;
+        persistPreferences();
+      }
       function act(a, i) {
         if (locked && a !== 'lock') return;
+        if (a.startsWith('legacy')) return legacyAction(a);
         if (a === 'lock') {
           if (locked && !confirm('Bedienung wieder freigeben?')) return;
           locked = !locked;
@@ -3778,7 +3994,7 @@
         if (welcome && ['paper', 'toggle', 'lock'].includes(a)) return;
         if (a === 'supervise') return openSupervision();
         if (a === 'mono') {
-          room.theme = room.theme === 'mono' ? 'light' : 'mono';
+          setTheme(room.theme === 'mono' ? 'light' : 'mono');
           render();
           return;
         }
@@ -3820,11 +4036,14 @@
           return;
         }
         if (a === 'project') document.body.classList.toggle('projection');
-        if (a === 'theme') room.theme = room.theme === 'dark' ? 'light' : 'dark';
-        if (a === 'reset' && confirm('Alle Zeiten und Protokolle löschen? Die Einstellungen bleiben erhalten.')) {
-          room.tracks.forEach((t) => (t.runtime = ExamEngine.init()));
+        if (a === 'theme') setTheme(room.theme === 'dark' ? 'light' : 'dark');
+        if (a === 'reset' && confirm('Zeitstand, Protokolle und Freitexte der Sitzung löschen? Geplante Startzeiten, Dauern und Anzeigeeinstellungen bleiben erhalten.')) {
+          resetRoom(room);
+          draft = undefined;
+          $('setup').replaceChildren();
           $('paper').querySelector('input').value = '';
           $('sheet').replaceChildren();
+          $('supervision')?.remove();
         }
         if (a === 'toggle') {
           a = room.tracks.some(live) ? 'pause' : 'resume';
