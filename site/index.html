@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; script-src 'sha256-5oye+ummWp0ETeHV9gVhBcj2kFVOsc/U07SJHuWrygA=' 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; script-src 'sha256-K+uN+R9Xbqq01oU+UEyzrV66Pl5+I5m3fPXCB+Vuowo=' 'self'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Die Werkzeuge der Curricu:lr-Familie an einem Ort.">
   <title>Curricu:lr Federmäppchen</title>
   <link rel="icon" type="image/svg+xml" href="logo/curriculr-icon.svg">
@@ -112,24 +112,169 @@
       <summary class="tutorial__summary">
         <svg class="tutorial__icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="m9 6 10 6-10 6z"/></svg>
         <span>
-          <strong id="tutorial-title">Erklärvideo zum Federmäppchen</strong>
+          <strong id="tutorial-title">Erklärvideo zum Federmäppchen mit Sitzplan</strong>
           <span id="tutorial-hinweis">Video und Sprecherstimme sind KI-generiert.</span>
         </span>
         <svg class="tutorial__chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </summary>
       <div class="tutorial__content">
-        <p>Das Video (6:03 Minuten) zeigt die ersten vier Werkzeuge. Der Sitzplanrechner kam später hinzu.</p>
-        <template id="tutorial-tracks">
-          <track kind="subtitles" src="media/untertitel.vtt" srclang="de" label="Deutsch">
-          <track kind="chapters" src="media/kapitel.vtt" srclang="de" label="Kapitel" default>
-        </template>
+        <p>6:52 Minuten · Fünf Werkzeuge · Sitzplanrechner ab 5:54</p>
         <p id="tutorial-fehler" class="tutorial__error" role="status" hidden>Das Video konnte nicht geladen werden. Die Wiedergabe kann erneut gestartet werden.</p>
-        <a id="tutorial-play" class="cl-button" href="media/federmaeppchen-erklaert.mp4">Video abspielen</a>
+        <a id="tutorial-play" class="cl-button" href="media/federmaeppchen-erklaert.mp4?v=sitzplan">Video abspielen</a>
         <video id="tutorial-player" controls playsinline preload="none" width="1920" height="1080"
           aria-labelledby="tutorial-title" aria-describedby="tutorial-hinweis" hidden></video>
+        <template id="tutorial-subtitles">[
+          [3.24, 4.973, "Wie viel Zeit bleibt bis zur Abgabe?"],
+          [4.973, 6.658, "Welche Note entspricht den Punkten?"],
+          [6.658, 7.525, "Und wer sitzt wo?"],
+          [7.525, 10.943, "Ich zeige euch die Werkzeuge im digitalen\nFedermäppchen, einschließlich"],
+          [10.943, 11.81, "Sitzplan."],
+          [12.422, 14.823, "Auf der Startseite wählt ihr ein Werkzeug\naus."],
+          [14.823, 18.686, "Klickt zum Beispiel auf Rubriken, wenn ihr\neinen Vortrag bewerten möchtet."],
+          [18.686, 20.722, "Eine Anmeldung braucht ihr dafür nicht."],
+          [21.338, 24.966, "Wenn ihr an einem hellen Bildschirm\narbeitet, könnt ihr oben rechts die dunkle"],
+          [24.966, 25.942, "Ansicht ausprobieren."],
+          [25.942, 27.058, "Klickt dafür auf Dunkel."],
+          [27.672, 29.935, "Mit einem Klick auf Hell wechselt ihr wieder\nzurück."],
+          [29.935, 31.502, "Gleich daneben findet ihr die Hilfe."],
+          [32.13, 34.647, "Hier könnt ihr die wichtigsten Funktionen\nnachlesen."],
+          [34.647, 37.115, "Zurück zur Startseite kommt ihr über die\nÜbersicht."],
+          [37.115, 39.97, "Probiert die Werkzeuge gern mit einem\neigenen Beispiel aus."],
+          [43.698, 46.794, "Stellt euch vor, eine Gruppe präsentiert ein\nPlakat."],
+          [46.794, 51.319, "Mit Rubriken könnt ihr schon während des\nVortrags festhalten, was gut klappt"],
+          [51.319, 52.748, "und wo noch Übung fehlt."],
+          [53.38, 56.412, "Wählt unter Vortragssituation die passende\nVorlage."],
+          [56.412, 59.978, "Für unser Kurzreferat sind fünf bis acht\nMinuten vorgesehen."],
+          [59.978, 63.01, "Vor dem Start könnt ihr die Einstellungen\nanpassen."],
+          [63.63, 65.148, "Mit Start läuft die Stoppuhr."],
+          [65.148, 69.022, "Sie startet auch automatisch, wenn ihr\ndirekt die erste Bewertung antippt."],
+          [69.022, 72.11, "Wenn ihr schon gestartet habt, könnt ihr die\nUhr pausieren."],
+          [72.755, 75.88, "Die Materialien liegen bereit und der\nVortrag beginnt zügig."],
+          [75.88, 78.068, "Wir wählen beim ersten Kriterium gelungen."],
+          [78.068, 80.725, "Die Markierung zeigt, was wir schon bewertet\nhaben."],
+          [81.338, 83.918, "Beim nächsten Kriterium passt teilweise\nbesser."],
+          [83.918, 86.224, "Ihr könnt eure Auswahl später noch ändern."],
+          [86.224, 89.078, "Geht die übrigen Kriterien auf dieselbe\nWeise durch."],
+          [89.713, 93.093, "Oben seht ihr jetzt, dass alle neun\nKriterien bewertet sind."],
+          [93.093, 96.473, "Wechselt zu Feedback und Druck, um die\nRückmeldung zu lesen."],
+          [97.088, 99.374, "Lest euch die Rückmeldung in Ruhe durch."],
+          [99.374, 100.632, "Passt sie zum Vortrag?"],
+          [100.632, 104.918, "Wählt für das Gespräch eine konkrete Stärke\nund einen nächsten Schritt aus."],
+          [105.547, 108.377, "Über Feedback kopieren übernehmt ihr den\nText in ein Dokument."],
+          [108.377, 111.937, "Für eine direkte Rückgabe könnt ihr den\nBogen auch auf einer Seite ausdrucken."],
+          [115.657, 118.84, "Der Promptgenerator hilft euch, einen\npräzisen Auftrag für eine KI zu"],
+          [118.84, 119.671, "schreiben."],
+          [119.671, 122.947, "Wir planen eine Klassenarbeit im Fach\nDeutsch für den siebten Jahrgang."],
+          [123.588, 127.077, "Im Bereich Unterricht und Prüfungen wählen\nwir Klassenarbeit oder"],
+          [127.077, 128.043, "Lernkontrolle."],
+          [128.043, 130.888, "Damit gehört auch ein Erwartungshorizont zum\nAuftrag."],
+          [131.505, 133.796, "Im Feld Stufe wählen wir Jahrgang sieben."],
+          [133.796, 134.97, "Das Fach ist Deutsch."],
+          [134.97, 138.155, "Für die Bearbeitung setzen wir\nfünfundvierzig Minuten an."],
+          [138.797, 141.208, "Beim Thema lohnt sich eine genaue\nFormulierung."],
+          [141.208, 144.749, "Die Klasse soll die Figuren einer Fabel\nbeschreiben und die Lehre der"],
+          [144.749, 145.827, "Geschichte begründen."],
+          [146.463, 148.001, "Öffnet Weitere Angaben."],
+          [148.001, 151.744, "Hier könnt ihr Vorwissen und besondere\nWünsche ergänzen."],
+          [151.744, 156.423, "Wir bitten um Punkte für jede Teilaufgabe\nund eine kurze Musterlösung."],
+          [157.047, 159.029, "Die Vorschau übernimmt eure Angaben."],
+          [159.029, 162.609, "Lest den Text durch und bearbeitet ihn bei\nBedarf direkt im Feld."],
+          [162.609, 164.977, "Lasst Namen, Einzelnoten und Diagnosen weg."],
+          [165.588, 167.292, "Klickt auf Prompt kopieren."],
+          [167.292, 170.447, "Fügt den Text in einen zugelassenen\nKI-Dienst ein."],
+          [170.447, 174.549, "Prüft danach die Aufgaben, die Lösungen und\ndie Punkteverteilung."],
+          [178.282, 181.251, "Wir korrigieren eine Klassenarbeit mit\nfünfzig möglichen Punkten."],
+          [181.251, 184.769, "Im Notenschlüssel beginnen wir im Bereich\nSkala mit der Auswahl der passenden"],
+          [184.769, 185.592, "Vorlage."],
+          [186.213, 190.086, "Für unser Beispiel nehmen wir die lineare\nSkala für die Sekundarstufe eins."],
+          [190.086, 194.114, "Prüft zuerst, ob die Grenzen und die Rundung\nzum Beschluss eurer Fachkonferenz"],
+          [194.114, 195.043, "passen."],
+          [195.672, 197.781, "Tragt bei Maximalpunktzahl fünfzig ein."],
+          [197.781, 200.161, "Darunter aktualisiert sich die Notentabelle."],
+          [200.161, 203.352, "Ihr könnt jetzt die Grenzen für jede\neinzelne Note ablesen."],
+          [203.963, 205.884, "Schauen wir auf die zweite Zeile."],
+          [205.884, 210.192, "Mit dieser Skala beginnt die Zwei bei\nsiebenunddreißig Komma fünf Punkten."],
+          [210.192, 212.753, "Ab vierundvierzig Punkten gibt es eine Eins."],
+          [213.38, 216.585, "In der Korrektur könnt ihr die erreichte\nPunktzahl direkt eintippen."],
+          [216.585, 219.13, "Neununddreißig Punkte liegen im Bereich der\nNote zwei."],
+          [219.13, 220.78, "So spart ihr euch das Nachschlagen."],
+          [221.422, 223.777, "Für den Notenspiegel wählen wir die\nStrichliste."],
+          [223.777, 226.132, "Tragt für jede Note die Anzahl der Arbeiten\nein."],
+          [226.132, 228.782, "In unserem Beispiel haben acht Arbeiten die\nNote drei."],
+          [229.422, 231.595, "Unter Auswertung seht ihr die Verteilung."],
+          [231.595, 235.095, "Speichert den Notenspiegel bei Bedarf vor\ndem Schließen als Datei."],
+          [235.095, 237.322, "Unten findet ihr auch die Druckfunktionen."],
+          [241.073, 244.629, "Für eine einzelne Arbeit wählt ihr auf der\nStartseite direkt die Dauer."],
+          [244.629, 247.733, "Über Andere Dauer könnt ihr auch längere\nKlausuren einrichten."],
+          [248.38, 250.783, "Heute schreiben zwei Kurse im selben Raum."],
+          [250.783, 254.732, "Beide beginnen um acht, aber sie haben\nunterschiedliche Abgabezeiten."],
+          [254.732, 256.62, "Wir klicken auf Kurse einrichten."],
+          [257.255, 258.924, "Ihr bekommt zwei neutrale Kurse."],
+          [258.924, 261.219, "Über die Reiter wechselt ihr zwischen ihnen."],
+          [261.219, 264.245, "Die kleinen Infopunkte erklären euch die\neinzelnen Felder."],
+          [264.88, 268.89, "Für den ersten Kurs wählen wir die\nMathematikvorlage mit hundert Minuten."],
+          [268.89, 272.187, "Für Teil A sind höchstens fünfundzwanzig\nMinuten vorgesehen."],
+          [272.187, 273.67, "Die Gesamtzeit läuft durch."],
+          [274.297, 276.785, "Wir geben fünfzehn Minuten zusätzlich."],
+          [276.785, 279.274, "Wählt dafür ein neutrales Zeitfenster."],
+          [279.274, 282.287, "Für alle anderen bleibt die Abgabezeit\ngleich."],
+          [282.922, 285.766, "Beim zweiten Kurs wählen wir Englisch mit\nHörverstehen."],
+          [285.766, 288.766, "Nach zwanzig Minuten sollen die Bögen\neingesammelt werden."],
+          [288.766, 291.922, "Deshalb lassen wir die manuelle Freigabe für\nTeil zwei aktiv."],
+          [292.547, 294.86, "Gebt bei Raum und Anzeige einen Titel ein."],
+          [294.86, 297.064, "Dort stellt ihr ein, wann die Uhr warnt."],
+          [297.064, 299.157, "Prüft alles und klickt auf Übernehmen."],
+          [299.797, 300.944, "Die Uhren stehen noch."],
+          [300.944, 303.552, "Prüft zuerst die Kurse, Hilfsmittel und\nEndzeiten."],
+          [303.552, 304.804, "Klickt auf Alle starten."],
+          [304.804, 306.787, "Jetzt laufen beide Uhren gleichzeitig."],
+          [307.422, 310.639, "Wählt Projektion, um die Bedienelemente\nauszublenden."],
+          [310.639, 313.432, "So sehen alle im Raum die Zeiten ihres\nKurses."],
+          [314.047, 317.793, "Nach zwölf Minuten seht ihr links die Frist\nfür Teil A und das Gesamtende."],
+          [317.793, 320.577, "Rechts zählt die große Uhr bis zum\nEinsammeln herunter."],
+          [321.213, 324.563, "Zurück in der Bedienung könnt ihr eine\nvorzeitige Abgabe von Teil A"],
+          [324.563, 325.463, "festhalten."],
+          [325.463, 328.563, "Die Uhr protokolliert anonym, wie viel Zeit\nfür Teil B bleibt."],
+          [329.213, 331.759, "Um acht Uhr zwanzig pausiert die Uhr für\nEnglisch."],
+          [331.759, 332.879, "Sammelt die Bögen ein."],
+          [332.879, 335.934, "Sobald alle bereit sind, klickt ihr auf Teil\nzwei freigeben."],
+          [336.547, 338.853, "Das Einsammeln hat zwei Minuten gedauert."],
+          [338.853, 341.216, "Englisch endet jetzt um zehn Uhr siebzehn."],
+          [341.216, 343.917, "Die Uhr für Mathematik läuft unverändert\nweiter."],
+          [344.547, 346.248, "Öffnet das Aufsichtsprotokoll."],
+          [346.248, 349.879, "Hier könnt ihr die Abgabe und die\nEinsammelpause nachvollziehen."],
+          [349.879, 353.907, "Druckt das Protokoll bei Bedarf aus, bevor\nihr die Sitzung zurücksetzt."],
+          [357.657, 360.906, "Mit dem Sitzplanrechner könnt ihr einen\nKlassenraum einrichten und Plätze"],
+          [360.906, 361.707, "zuweisen."],
+          [361.707, 363.577, "Unsere Beispielklasse enthält nur Nummern."],
+          [364.213, 367.216, "Unter Raum wählt ihr eine Vorlage für eure\nTischanordnung."],
+          [367.216, 368.769, "Hier nehmen wir Gruppentische."],
+          [368.769, 371.823, "Die Vorschau zeigt sofort, wie viele Plätze\nverfügbar sind."],
+          [372.463, 375.612, "Unter Klasse und Regeln könnt ihr Sitzregeln\nfestlegen."],
+          [375.612, 379.103, "Im Beispiel sollen die Nummern eins und zwei\ngetrennt sitzen."],
+          [379.713, 381.179, "Klickt auf Sitzplan berechnen."],
+          [381.179, 383.28, "Die Vorschläge berücksichtigen eure Regeln."],
+          [383.28, 386.553, "Wenn mehrere Varianten vorliegen, könnt ihr\nsie direkt vergleichen."],
+          [387.172, 390.882, "Zum Tauschen klickt oder tippt ihr\nnacheinander auf zwei belegte Plätze."],
+          [390.882, 393.922, "So könnt ihr einen berechneten Vorschlag von\nHand anpassen."],
+          [394.547, 396.71, "Mit einem Klick auf Lehrkraft dreht ihr den\nPlan."],
+          [396.71, 399.889, "Die Schaltfläche Drucken öffnet die Vorlagen\nfür den Aushang und für die"],
+          [399.889, 400.683, "Lehrkraft."],
+          [400.683, 402.317, "Im Aushang verwenden wir nur Nummern."],
+          [403.073, 404.382, "Jetzt seid ihr dran."],
+          [404.382, 408.831, "Öffnet den Sitzplan, wählt eine Raumvorlage\nund tauscht zwei Plätze."],
+          [408.831, 410.663, "Viel Spaß beim Ausprobieren!"]
+        ]</template>
         <label id="tutorial-navigation" hidden>Kapitel
           <select class="cl-input" id="tutorial-chapter">
             <option value="">Kapitel auswählen</option>
+            <option value="0">Federmäppchen</option>
+            <option value="40.458">Rubriken</option>
+            <option value="112.417">Promptgenerator</option>
+            <option value="175.042">Notenschlüssel</option>
+            <option value="237.833">Klausuruhr</option>
+            <option value="354.417">Sitzplanrechner</option>
+            <option value="402.833">Zum Ausprobieren</option>
           </select>
         </label>
       </div>
@@ -156,25 +301,27 @@
       player.focus();
     });
 
+    player.addEventListener('loadedmetadata', () => {
+      navigation.hidden = false;
+      const germanSubtitles = Array.from(player.textTracks).some((track) =>
+        ['subtitles', 'captions'].includes(track.kind) && ['de', 'deu'].includes(track.language)
+      );
+      if (germanSubtitles || typeof VTTCue !== 'function') return;
+
+      const cues = JSON.parse(tutorial.querySelector('#tutorial-subtitles').content.textContent);
+      const subtitles = player.addTextTrack('subtitles', 'Deutsch', 'de');
+      subtitles.mode = 'hidden';
+      for (const [start, end, text] of cues) {
+        subtitles.addCue(new VTTCue(start, end, text));
+      }
+    });
+
     play.addEventListener('click', (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       error.hidden = true;
-      if (!player.querySelector('track')) {
-        const tracks = tutorial.querySelector('#tutorial-tracks').content.cloneNode(true);
-        const chapters = tracks.querySelector('[kind="chapters"]');
-        chapters.addEventListener('load', () => {
-          for (const cue of chapters.track.cues) {
-            chapter.add(new Option(cue.text, String(cue.startTime)));
-          }
-          navigation.hidden = chapter.options.length < 2;
-        });
-        player.append(tracks);
-        chapters.track.mode = 'hidden';
-      }
       player.src = play.href;
       player.hidden = false;
-      navigation.hidden = chapter.options.length < 2;
       play.hidden = true;
       player.focus({ preventScroll: true });
       player.play().catch(() => {});
