@@ -28,7 +28,7 @@ Die Übersicht gehört zur Datenklasse 0. Der Sitzplanrechner kann bei zuordenba
 ## Entwicklung
 Keine Zusatzprogramme nötig. `npm test` prüft Verweise und Version. Alles Veröffentlichte liegt in `site/`.
 
-Ein neues Werkzeug: in `site/index.html` eine Kachel kopieren, Vorschaubild in `site/img/` ablegen, Adresse in `tests/site.test.js` ergänzen.
+Ein neues Werkzeug aufnehmen: [Checkliste](docs/entwicklung/neues-werkzeug-aufnehmen.md).
 
 ## Lizenz
 Quellcode: [Mozilla Public License 2.0](LICENSE). Anleitungen und Bilder: CC BY 4.0, soweit in der Übersicht der Fremdbestandteile nichts anderes angegeben ist.
