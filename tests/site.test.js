@@ -8,7 +8,7 @@ const { join } = require('node:path');
 
 const site = join(__dirname, '..', 'site');
 const { version } = require('../package.json');
-const TOOLS = ['../curriculr-rubriken/', '../curriculr-promptgenerator/', '../curriculr-notenschluessel/', 'klausuruhr.html'];
+const TOOLS = ['../curriculr-rubriken/', '../curriculr-promptgenerator/', '../curriculr-notenschluessel/', 'klausuruhr.html', 'sitzplan.html'];
 
 for (const name of readdirSync(site).filter((f) => f.endsWith('.html'))) {
   const html = readFileSync(join(site, name), 'utf8');
@@ -21,6 +21,8 @@ for (const name of readdirSync(site).filter((f) => f.endsWith('.html'))) {
     continue;
   }
 
+  if (name === 'sitzplan.html') continue;
+
   test(`${name}: Grundgerüst`, () => {
     assert.match(html, /<html lang="de">/);
     assert.match(html, /<meta charset="utf-8">/);
@@ -30,7 +32,7 @@ for (const name of readdirSync(site).filter((f) => f.endsWith('.html'))) {
 
   test(`${name}: Verweise funktionieren und laden nichts von außen`, () => {
     for (const [, ref] of html.matchAll(/(?:href|src|srcset)="([^"]+)"/g)) {
-      if (ref.startsWith('#') || ref === './' || TOOLS.includes(ref)) continue;
+      if (ref.startsWith('#') || ref === './' || (ref.startsWith('../') && TOOLS.includes(ref))) continue;
       assert.ok(!/^[a-z]+:|^\/\//i.test(ref), `externe Adresse: ${ref}`);
       assert.ok(existsSync(join(site, ref)), `Datei fehlt: ${ref}`);
     }
@@ -42,6 +44,24 @@ test('index.html: je eine Kachel pro Werkzeug', () => {
   for (const tool of TOOLS) assert.equal(html.split(`href="${tool}"`).length - 1, 1, tool);
 });
 
+test('Sitzplanrechner: Kachel und eigenständige Offline-Datei', () => {
+  const overview = readFileSync(join(site, 'index.html'), 'utf8');
+  assert.match(overview, /<a href="sitzplan\.html">\s*<img[^>]*src="img\/sitzplan\.jpg"[^>]*width="1200" height="750"/);
+
+  const html = readFileSync(join(site, 'sitzplan.html'), 'utf8');
+  assert.match(html, /<title>[^<]*Sitzplanrechner/);
+  assert.match(html, /connect-src 'none'/);
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length, 1);
+  const [[tag, attributes, code]] = scripts;
+  assert.doesNotMatch(attributes, /\bsrc=/);
+  const hash = createHash('sha256').update(code).digest('base64');
+  assert.ok(html.includes(`script-src 'sha256-${hash}'`), 'Hash des eingebetteten Skripts');
+  const markup = html.replace(tag, '');
+  assert.doesNotMatch(markup, /<link[^>]*rel=["'](?:stylesheet|preload|modulepreload)["']/i);
+  assert.doesNotMatch(markup, /(?:src|href)=["'](?:https?:)?\/\//i);
+  assert.match(code, /href:["']\.\/["']/);
+});
 
 test('index.html: Erklärvideo lädt ausdrücklich erst nach dem Klick', () => {
   const html = readFileSync(join(site, 'index.html'), 'utf8');

@@ -5,7 +5,7 @@
 |---|---|
 | Zweck | Eine Adresse, über die Lehrkräfte alle Werkzeuge öffnen |
 | Zielgruppe | Kollegium, iPad oder Laptop, zwischen zwei Stunden |
-| Datenklasse | 0 |
+| Datenklasse | 0 für die Übersicht, 2 für den Sitzplanrechner bei zuordenbaren Klassendaten |
 | Dichte | Planungsansicht |
 | Technik | statische Seite (HTML, CSS) |
 | Läuft auf | GitHub Pages, eingebunden in IServ |
@@ -22,7 +22,7 @@
 ## Abweichungen vom Guide (mit Begründung)
 | Regel | Stand | Begründung |
 |---|---|---|
-| Einführungstour | fehlt | vier Kacheln erklären sich selbst |
+| Einführungstour | fehlt | Die Kacheln führen direkt zu den Werkzeugen |
 | Druckfuß mit Datum | nur Version | Seiten ohne JavaScript |
 | Kontrastprüfung in der CI | fehlt | nur Familien-Farben, dort geprüft |
 | Nach `main` nur per Pull Request | einmal übergangen | Die erste Fassung wurde direkt als `main` veröffentlicht, um keine persönlichen Kontodaten zu zeigen. Spätere Änderungen laufen über Pull Requests. |

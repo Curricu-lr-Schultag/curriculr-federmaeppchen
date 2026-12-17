@@ -4,7 +4,7 @@ Eine Übersichtsseite mit Kacheln, über die Lehrkräfte die Werkzeuge der Curri
 
 ![Lizenz](https://img.shields.io/badge/Lizenz-MPL--2.0-blue)
 
-![Übersichtsseite mit vier Kacheln](docs/anleitung/bilder/uebersicht.png)
+![Übersichtsseite der Werkzeuge](docs/anleitung/bilder/uebersicht.png)
 
 ## Funktionen
 - Eine Adresse für alle Werkzeuge
@@ -17,10 +17,10 @@ Kollegien, die die Werkzeuge über IServ oder die Schulhomepage erreichen möcht
 
 ## Installation
 Die Seite wird über GitHub Pages ausgeliefert. Anschließend verlinkt die Schule die Adresse in IServ.
-Die Klausuruhr wird aus dem Release v0.2.0 direkt mitgeliefert. Die Kacheln verwenden folgende Pfade (`../curriculr-rubriken/`, `../curriculr-promptgenerator/`, `../curriculr-notenschluessel/`, `klausuruhr.html`).
+Die Klausuruhr aus dem Release v0.2.0 und der Sitzplanrechner werden als eigenständige Dateien mitgeliefert (`klausuruhr.html` und `sitzplan.html`). Die anderen Kacheln öffnen `../curriculr-rubriken/`, `../curriculr-promptgenerator/` und `../curriculr-notenschluessel/`.
 
 ## Datenschutz
-**Datenklasse 0:** keine personenbezogenen Daten. Einzelheiten stehen in [DATENSCHUTZ.md](DATENSCHUTZ.md).
+Die Übersicht gehört zur Datenklasse 0. Der Sitzplanrechner kann bei zuordenbaren Klassendaten in Datenklasse 2 fallen. Einzelheiten stehen in [DATENSCHUTZ.md](DATENSCHUTZ.md).
 
 ## Hilfe
 [Kurzanleitung](docs/anleitung/kurzanleitung.md). Sicherheitslücken bitte wie in [SECURITY.md](SECURITY.md) beschrieben melden.

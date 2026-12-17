@@ -7,6 +7,11 @@
 | Kachelbilder Rubriken und Promptgenerator | `site/img/rubriken.jpg`, `site/img/promptgenerator.jpg` | eigene Werke, mit KI (Google Nano Banana) erzeugt und zugeschnitten; CC BY 4.0 | – |
 | Kachelbild Notenschlüssel | `site/img/notenschluessel.jpg` | für die Verwendung im Federmäppchen bereitgestellt | Projektbetreiber |
 | Kachelbild Klausuruhr | `site/img/klausuruhr.jpg` | für die Verwendung im Federmäppchen bereitgestellt | Projektbetreiber |
+| Sitzplanrechner | `site/sitzplan.html` | MPL-2.0 | Projektbetreiber |
+| React, React DOM, Scheduler | `site/sitzplan.html` | MIT | https://github.com/facebook/react |
+| Lucide React | `site/sitzplan.html` | ISC, Teile aus Feather unter MIT | https://lucide.dev |
+| Zod | `site/sitzplan.html` | MIT | https://github.com/colinhacks/zod |
+| Kachelbild Sitzplanrechner | `site/img/sitzplan.jpg` | Bildschirmfoto des Sitzplanrechners | Projektbetreiber |
 | Logo in zwei Varianten und Symbol des Federmäppchens | `site/logo/federmaeppchen-*.png` | für das Federmäppchen bereitgestellt, von der allgemeinen Bildlizenz ausgenommen | Projektbetreiber |
 
 ## Lucide (ISC)

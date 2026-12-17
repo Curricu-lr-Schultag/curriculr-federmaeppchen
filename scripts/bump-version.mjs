@@ -16,6 +16,8 @@ const replace = (file, pattern) => {
 };
 
 replace('package.json', /("version":\s*")[^"]+/);
-for (const name of readdirSync('site').filter((f) => f.endsWith('.html') && f !== 'klausuruhr.html')) {
+// The bundled tools carry versions from their own releases.
+const bundledTools = new Set(['klausuruhr.html', 'sitzplan.html']);
+for (const name of readdirSync('site').filter((f) => f.endsWith('.html') && !bundledTools.has(f))) {
   replace(`site/${name}`, /(Version )\d+\.\d+\.\d+(?:-[\w.]+)?/);
 }
